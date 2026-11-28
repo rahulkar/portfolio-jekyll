@@ -1,49 +1,16 @@
 // The colour and light layer over the datum's ink: the orbit's hues carried
-// down the page, soft glows behind headings, pressed states, and underlines
-// that draw in. The lights that follow the pointer are further down. Red is
+// down the page, pressed states, frosted glass, and motion controls. Red is
 // not part of this: it still only means "now".
 @use "mixins" as *;
 
 /* Hues -------------------------------------------------------------------- */
 
-// A hue class names one of the planet colours for everything inside it; each
-// also picks the glow of its family.
-@each $hue, $glow in (venus: warm, saturn: warm, mars: warm, earth: cool, uranus: cool, neptune: blue) {
+// A hue class names one of the planet colours for everything inside it.
+@each $hue in (venus, saturn, mars, earth, uranus, neptune) {
   .hue--#{$hue} {
     --hue: var(--hue-#{$hue});
-    --glow: var(--glow-#{$glow});
   }
 }
-
-/* Glows ------------------------------------------------------------------- */
-
-// A pool of light behind each section heading and page title. It stays inside
-// the page's width, so it never adds a scrollbar, and sits under the text.
-.section,
-.page__head,
-.note__head {
-  position: relative;
-  isolation: isolate;
-}
-
-// The pool is an ellipse that reaches transparent at its own box, so it has
-// no edge. The box may run off the left of the window, never the right.
-.section::before,
-.page__head::before,
-.note__head::before {
-  content: "";
-  position: absolute;
-  top: calc(-1 * var(--s-8));
-  left: calc(-1 * var(--margin) - 10rem);
-  z-index: -1;
-  width: min(56rem, 100% + var(--margin) + 10rem);
-  height: 24rem;
-  background: radial-gradient(closest-side, var(--glow, var(--glow-warm)), transparent);
-  pointer-events: none;
-}
-
-.section:nth-of-type(3n + 2) { --glow: var(--glow-cool); }
-.section:nth-of-type(3n) { --glow: var(--glow-blue); }
 
 /* Pressed states ---------------------------------------------------------- */
 
@@ -172,94 +139,6 @@
   .orbit-mini__turn { animation: none; }
 }
 
-/* Lights that follow the pointer ----------------------------------------- */
-
-// pointer.js writes where the pointer is over a [data-light] element into
-// --mx and --my, as fractions of its box. The light is a pseudo-element under
-// the element's content: a soft pool of its hue, and with $frame a hairline
-// frame that is brightest nearest the pointer. A mouse or trackpad shows it on
-// hover; a finger or pen shows it under a press (is-lit). Without the script
-// it never moves from the middle, so the hover is still a quiet wash.
-@mixin light($reach: 22rem, $frame: true) {
-  --light-at: calc(var(--mx, 0.5) * 100%) calc(var(--my, 0.5) * 100%);
-  content: "";
-  position: absolute;
-  z-index: -1;
-  background: radial-gradient($reach circle at var(--light-at), color-mix(in srgb, var(--hue, var(--ink-2)) 14%, transparent), transparent 72%) padding-box;
-  opacity: 0;
-  transition: opacity var(--dur-2) var(--ease);
-  pointer-events: none;
-
-  @if $frame {
-    border: 1px solid transparent;
-    border-image: radial-gradient($reach circle at var(--light-at), var(--hue, var(--ink-2)), transparent 72%) 1;
-  }
-}
-
-@media screen and (forced-colors: none) {
-  // Note cards: the pool and frame sit a little outside the card.
-  .note-card__inner {
-    isolation: isolate;
-
-    &::before {
-      @include light;
-      inset: calc(-1 * var(--s-3));
-    }
-
-    &.is-lit::before { opacity: 1; }
-  }
-
-  // The home page's note rows: the light replaces the flat wash.
-  .row {
-    &::after {
-      @include light(18rem);
-      inset: 0 -0.75rem;
-    }
-
-    &.is-lit::after { opacity: 1; }
-  }
-
-  // How I work: a pool behind each step, no frame (the rail runs through it).
-  .playbook__stage {
-    isolation: isolate;
-
-    &::after {
-      @include light(26rem, false);
-      inset: calc(-1 * var(--s-4));
-    }
-
-    &.is-lit::after { opacity: 1; }
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .note-card__inner:hover::before,
-    .row:hover::after,
-    .playbook__stage:hover::after,
-    .figure--parts .figure__link:hover::after {
-      opacity: 1;
-    }
-
-    .row:hover::before { opacity: 0; }
-  }
-
-  // The 6502 photo: only a frame, above the photo, so it does not fight the
-  // callouts' own dimming.
-  .figure--parts .figure__link::after {
-    --light-at: calc(var(--mx, 0.5) * 100%) calc(var(--my, 0.5) * 100%);
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    border: 2px solid transparent;
-    border-image: radial-gradient(16rem circle at var(--light-at), var(--hue-venus), transparent 75%) 1;
-    opacity: 0;
-    transition: opacity var(--dur-2) var(--ease);
-    pointer-events: none;
-  }
-
-  .figure--parts .figure__link.is-lit::after { opacity: 1; }
-}
-
 /* The hero name, a glyph at a time --------------------------------------- */
 
 // Each letter is its own span (index.html), drawn in plain ink, and takes its
@@ -319,58 +198,6 @@
     transform var(--dur-2) var(--ease);
 
   &:active { transform: translate(calc(var(--tx, 0) * 1px), calc(var(--ty, 0) * 1px)) scale(0.96); }
-}
-
-/* Foil cards -------------------------------------------------------------- */
-
-// A photo marked figure--foil is a card: it tilts toward the pointer (tilt.js
-// writes --rx and --ry in degrees) and a band of the orbit's colours and a
-// glare slide across it (--mx, --my). Mouse or trackpad only, and not under
-// reduced motion; otherwise it is an ordinary photo.
-@media screen and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-  .figure--foil {
-    perspective: 56rem;
-  }
-
-  .figure--foil .figure__link {
-    position: relative;
-    overflow: hidden;
-    transform: rotateX(calc(var(--rx, 0) * 1deg)) rotateY(calc(var(--ry, 0) * 1deg));
-    transition: transform 500ms var(--ease), box-shadow var(--dur-2) var(--ease);
-
-    &:hover {
-      box-shadow: 0 1.75rem 3rem -1.5rem rgba(0, 0, 0, 0.55);
-      transition-duration: 90ms, var(--dur-2);
-    }
-
-    &::before,
-    &::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      z-index: 1;
-      opacity: 0;
-      transition: opacity var(--dur-2) var(--ease);
-      pointer-events: none;
-    }
-
-    // The foil: the planets' colours in bands, sliding with the pointer.
-    &::before {
-      background: repeating-linear-gradient(115deg, #FFC65A 0%, #5FD8FF 9%, #7BA4FF 18%, #E8B48C 27%, #6FE3D2 36%, #FFC65A 45%);
-      background-size: 320% 320%;
-      background-position: calc(var(--mx, 0.5) * 100%) calc(var(--my, 0.5) * 100%);
-      mix-blend-mode: color-dodge;
-    }
-
-    // The glare, where the pointer is.
-    &::after {
-      background: radial-gradient(circle at calc(var(--mx, 0.5) * 100%) calc(var(--my, 0.5) * 100%), rgba(255, 255, 255, 0.4), transparent 55%);
-      mix-blend-mode: overlay;
-    }
-
-    &:hover::before { opacity: 0.32; }
-    &:hover::after { opacity: 1; }
-  }
 }
 
 /* Rails that grow --------------------------------------------------------- */
@@ -485,9 +312,6 @@
     background-image: none;
   }
 
-  .section::before,
-  .page__head::before,
-  .note__head::before,
   .orbit-stage::after,
   .orbital-hero__canvas,
   .orbit-band {
@@ -496,14 +320,6 @@
 
   .site-nav a::before {
     background: CanvasText;
-  }
-}
-
-@media print {
-  .section::before,
-  .page__head::before,
-  .note__head::before {
-    display: none;
   }
 }
 
@@ -614,52 +430,4 @@
 
 @media print {
   .motion-toggle { display: none !important; }
-}
-
-/* Foil cards on a touch screen -------------------------------------------- */
-
-// No pointer to tilt toward: the card leans back and forth and its foil slides
-// as it scrolls through the window instead. A scroll-driven animation, so no
-// script and no motion sensor; where the browser has none it is a plain photo.
-@media screen and (pointer: coarse) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-  @supports (animation-timeline: view()) {
-    .figure--foil {
-      perspective: 56rem;
-    }
-
-    .figure--foil .figure__link {
-      position: relative;
-      overflow: hidden;
-      animation: foil-pass linear both;
-      animation-timeline: view();
-      animation-range: cover 0% cover 100%;
-
-      &::before {
-        content: "";
-        position: absolute;
-        inset: 0;
-        z-index: 1;
-        background: repeating-linear-gradient(115deg, #FFC65A 0%, #5FD8FF 9%, #7BA4FF 18%, #E8B48C 27%, #6FE3D2 36%, #FFC65A 45%);
-        background-size: 320% 320%;
-        mix-blend-mode: color-dodge;
-        opacity: 0.26;
-        pointer-events: none;
-        animation: foil-shine linear both;
-        animation-timeline: view();
-        animation-range: cover 0% cover 100%;
-      }
-    }
-  }
-}
-
-// Gentler than the tilt under a mouse: on a phone the photo is as wide as
-// the screen, so a small lean already reads.
-@keyframes foil-pass {
-  from { transform: rotateX(5deg) rotateY(-2.5deg); }
-  to { transform: rotateX(-5deg) rotateY(2.5deg); }
-}
-
-@keyframes foil-shine {
-  from { background-position: 0% 0%; }
-  to { background-position: 100% 100%; }
 }

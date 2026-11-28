@@ -192,7 +192,7 @@
 }
 
 .note-card__inner:hover {
-  .note-card__art { border-color: var(--hue, var(--ink-3)); color: var(--ink); }
+  .note-card__art { border-color: var(--ink-3); color: var(--ink); }
   .note-card__more .icon { transform: translateX(3px); }
   .note-card__link { @include draw-line-on; }
 }

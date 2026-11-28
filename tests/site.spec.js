@@ -59,11 +59,11 @@ for (const path of PAGES) {
         await expect(page.locator("dialog[open]")).toHaveCount(0);
         // Style attributes hold only the numbers the scripts write: the datum's
         // --now and --probe, and the pointer effects' coordinates and lift.
-        const styled = await page.evaluate(() => [...document.querySelectorAll("[style]")].map((el) => [el.matches("[data-datum]"), el.matches("[data-light], [data-tilt], [data-magnet], [data-glyphs] .glyph"), el.getAttribute("style")]));
+        const styled = await page.evaluate(() => [...document.querySelectorAll("[style]")].map((el) => [el.matches("[data-datum]"), el.matches("[data-magnet], [data-glyphs] .glyph"), el.getAttribute("style")]));
         for (const [isDatum, isPointer, style] of styled) {
           expect(isDatum || isPointer).toBe(true);
           if (isDatum) expect(style).toMatch(/^--now:\s*[\d.]+;(\s*--probe:\s*[\d.]+;)?$/);
-          else expect(style).toMatch(/^(\s*--(mx|my|rx|ry|tx|ty|lift):\s*-?[\d.]+;)+$/);
+          else expect(style).toMatch(/^(\s*--(tx|ty|lift):\s*-?[\d.]+;)+$/);
         }
       });
 
@@ -1125,7 +1125,7 @@ test.describe("colour, type and light", () => {
     await expect(page.locator("html")).not.toHaveClass(/is-past-stage/);
   });
 
-  test("a light follows the mouse over a note card, and only a mouse", async ({ page }, testInfo) => {
+  test("hovering a note card writes no inline spotlight styles", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("/notes/");
     await page.waitForSelector("html.is-ready");
@@ -1133,23 +1133,17 @@ test.describe("colour, type and light", () => {
     const box = await card.boundingBox();
     await page.mouse.move(box.x + box.width * 0.25, box.y + box.height * 0.3);
     await page.mouse.move(box.x + box.width * 0.75, box.y + box.height * 0.3, { steps: 4 });
-    if (testInfo.project.name === "desktop") {
-      await expect.poll(() => card.getAttribute("style")).toMatch(/^--mx:\s*0\.7\d*;\s*--my:\s*0\.[23]\d*;$/);
-    } else {
-      await page.waitForTimeout(300);
-      expect(await card.getAttribute("style")).toBeNull();
-    }
+    await page.waitForTimeout(200);
+    expect(await card.getAttribute("style")).toBeNull();
   });
 
   test("under reduced motion the pointer writes nothing", async ({ page }, testInfo) => {
     onlyDesktop(testInfo);
-    await openPage(page, "/notes/");
-    const card = page.locator(".note-card__inner").first();
-    await card.hover();
+    await openPage(page, "/");
+    const magnet = page.locator("[data-magnet]").first();
+    await magnet.hover();
     await page.waitForTimeout(300);
-    expect(await card.getAttribute("style")).toBeNull();
-    await page.goto("/");
-    await page.waitForSelector("html.is-ready");
+    expect(await magnet.getAttribute("style")).toBeNull();
     const k = page.locator("h1 .glyph").nth(5);
     await k.hover();
     await page.waitForTimeout(400);
@@ -1233,18 +1227,17 @@ test.describe("colour, type and light", () => {
     expect(colours).toBeGreaterThanOrEqual(3);
   });
 
-  test("photos marked as foil tilt under the mouse and still open the viewer", async ({ page }, testInfo) => {
+  test("vintage silicon photos open the viewer cleanly without foil or tilt", async ({ page }, testInfo) => {
     onlyDesktop(testInfo);
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("/notes/vintage-silicon/");
     await page.waitForSelector("html.is-ready");
-    const card = page.locator(".figure--foil .figure__link").first();
-    await expect(page.locator(".figure--foil .figure__link[data-tilt]")).toHaveCount(4);
+    await expect(page.locator(".figure--foil")).toHaveCount(0);
+    await expect(page.locator(".figure__link[data-tilt]")).toHaveCount(0);
+    const card = page.locator(".note__body .figure__link").first();
     await card.scrollIntoViewIfNeeded();
-    const box = await card.boundingBox();
-    await page.mouse.move(box.x + box.width * 0.2, box.y + box.height * 0.2);
-    await page.mouse.move(box.x + box.width * 0.25, box.y + box.height * 0.25, { steps: 3 });
-    await expect.poll(() => card.getAttribute("style")).toMatch(/--rx:\s*[\d.]+;\s*--ry:\s*-[\d.]+;/);
+    await card.hover();
+    expect(await card.getAttribute("style")).toBeNull();
     await card.click();
     await expect(page.locator("dialog.lightbox[open]")).toHaveCount(1);
   });
@@ -1364,43 +1357,22 @@ test.describe("touch and loading", () => {
     expect(await preloads()).toEqual(["instrument-sans-v1.woff2", "fragment-mono-v1.woff2"]);
   });
 
-  test("on a touch screen a press lights a step, a wave crosses the name's letters with the scroll and the foil photos tilt with it", async ({ page }, testInfo) => {
+  test("on a touch screen a wave crosses the name's letters with the scroll", async ({ page }, testInfo) => {
     test.skip(testInfo.project.name === "desktop", "touch screens only");
     await page.emulateMedia({ reducedMotion: "no-preference" });
-    await page.goto("/how-i-work/");
-    await page.waitForSelector("html.is-ready");
-    const step = page.locator(".playbook__stage").first();
-    await step.scrollIntoViewIfNeeded();
-    const box = await step.boundingBox();
-    const lit = page.evaluate(() => new Promise((resolve) => {
-      const el = document.querySelector(".playbook__stage");
-      new MutationObserver(() => { if (el.classList.contains("is-lit")) resolve(true); }).observe(el, { attributes: true, attributeFilter: ["class"] });
-      setTimeout(() => resolve(false), 3000);
-    }));
-    await page.touchscreen.tap(box.x + box.width * 0.5, box.y + 30);
-    expect(await lit).toBe(true);
-    expect(await step.getAttribute("style")).toMatch(/^--mx:\s*0\.5\d*;\s*--my:\s*0\.\d+;$/);
-    await expect(step).not.toHaveClass(/is-lit/);
-
     await page.goto("/");
     await page.waitForSelector("html.is-ready");
     const glyph = page.locator("h1 .glyph");
     expect(await glyph.first().evaluate((el) => getComputedStyle(el).animationName)).toBe("glyph-wave");
     const ranges = await glyph.evaluateAll((els) => els.map((el) => getComputedStyle(el).animationRangeStart));
     expect(new Set(ranges).size).toBe(8);
-    await page.goto("/notes/vintage-silicon/");
-    await page.waitForSelector("html.is-ready");
-    expect(await page.locator(".figure--foil .figure__link").first().evaluate((el) => getComputedStyle(el).animationName)).toBe("foil-pass");
   });
 
-  test("with a mouse the name's letters and the foil are not tied to the scroll", async ({ page }, testInfo) => {
+  test("with a mouse the name's letters are not tied to the scroll", async ({ page }, testInfo) => {
     onlyDesktop(testInfo);
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("/");
     await page.waitForSelector("html.is-ready");
     expect(await page.locator("h1 .glyph").first().evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
-    await page.goto("/notes/vintage-silicon/");
-    await page.waitForSelector("html.is-ready");
-    expect(await page.locator(".figure--foil .figure__link").first().evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
   });
 });

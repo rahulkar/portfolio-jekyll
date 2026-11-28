@@ -51,7 +51,7 @@ The site tests itself with Playwright (`tests/site.spec.js`) at three sizes:
 desktop (1440×900), phone (Pixel 7) and small (360×640). Every page is loaded in
 light and dark and must have a clean console, no CSP violations, no horizontal
 overflow and no style attribute other than the datum's `--now` (and `--probe`)
-and the pointer effects' coordinates (`--mx`, `--my`, `--rx`, `--ry`, `--tx`, `--ty`);
+and the pointer effects' coordinates (`--tx`, `--ty`, `--lift`);
 axe runs with colour contrast switched on, in both schemes. The rest covers the
 datum and its converter (for a visitor in London, in Kolkata and with JavaScript
 off), the hero and section order, the career scale, the parts key and its
@@ -276,22 +276,16 @@ without cross-document transitions just load the page.
   footer's orbit from that class, and `orbit.js` hears a `motionchange` event
   on the document. Under reduced motion the controls and the command are not
   there, since nothing runs.
-- **Pointer.** `src/js/pointer.js` writes `--mx`/`--my` on `[data-light]`
-  elements (the lights on note cards, rows, steps and the 6502 photo) and
-  `--tx`/`--ty` on `[data-magnet]` (the Email me button leans).
+- **Pointer.** `src/js/pointer.js` writes `--tx`/`--ty` on `[data-magnet]` (the Email me button leans).
   `src/js/glyphs.js` writes `--lift` (0 to 1) on the hero name's letters near
   the pointer, one span per letter in `index.html`; the stylesheet turns it
   into a weight between 400 and 700 on the font's weight axis.
-  `src/js/tilt.js` (notes) writes `--rx`/`--ry` on photos given
-  `class="figure--foil"`. These are the only custom properties a script may
+  These are the only custom properties a script may
   write besides the datum's: the list is in `tools/check-csp.mjs` and in the
   "loads clean" test, so a new one goes in both.
-- **Touch.** Nothing hovers on a touch screen, so each effect has another
-  trigger there: a press lights a `[data-light]` element for a moment
-  (`pointer.js` adds `is-lit`); a press on the hero name lifts the letters
+- **Touch.** Nothing hovers on a touch screen: a press on the hero name lifts the letters
   under the finger (`glyphs.js`), and a weight wave crosses them as the first
-  screen scrolls away; the foil photos lean and shimmer as they scroll through
-  the window (both CSS scroll-driven animations under `pointer: coarse`,
+  screen scrolls away (a CSS scroll-driven animation under `pointer: coarse`,
   static where the browser has none).
 - **Drawings that plot.** `assets/js/theme.js` puts `can-plot` on `<html>`
   before first paint; `src/js/plot.js` adds `is-drawn` to each drawing when a
