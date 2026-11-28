@@ -52,8 +52,14 @@ export function initDatumProbe(doc) {
   hint.setAttribute("aria-hidden", "true");
   hint.appendChild(span(doc, "datum__hint-hover", "Hover to convert"));
   hint.appendChild(span(doc, "datum__hint-touch", "Drag to convert"));
+  var resetBtn = doc.createElement("button");
+  resetBtn.type = "button";
+  resetBtn.className = "datum__reset";
+  resetBtn.textContent = "Reset to now";
+  resetBtn.hidden = true;
   note.appendChild(reading);
   note.appendChild(hint);
+  note.appendChild(resetBtn);
 
   function nearest() {
     return Math.min(MAX, Math.round(istNow() / STEP) * STEP);
@@ -109,6 +115,7 @@ export function initDatumProbe(doc) {
 
   function hide() {
     datum.classList.remove("is-probing");
+    resetBtn.hidden = true;
   }
 
   function fromX(x) {
@@ -124,6 +131,7 @@ export function initDatumProbe(doc) {
   track.addEventListener("pointerdown", function (e) {
     if (e.pointerType !== "mouse") {
       dragging = true;
+      resetBtn.hidden = false;
       try { track.setPointerCapture(e.pointerId); } catch (err) {}
     }
     show(fromX(e.clientX));
@@ -133,6 +141,14 @@ export function initDatumProbe(doc) {
   track.addEventListener("pointerleave", function () {
     hovering = false;
     if (doc.activeElement !== track) hide();
+  });
+  resetBtn.addEventListener("click", function () {
+    hide();
+    if (doc.activeElement === track || doc.activeElement === resetBtn) track.blur();
+  });
+  doc.addEventListener("pointerdown", function (e) {
+    if (e.pointerType === "mouse") return;
+    if (datum.classList.contains("is-probing") && !datum.contains(e.target)) hide();
   });
   // Keyboard focus starts at the quarter hour nearest to now; a click keeps
   // the time it landed on.

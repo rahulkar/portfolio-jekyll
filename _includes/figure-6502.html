@@ -11,13 +11,13 @@
   <figcaption>
     {%- if include.caption %}{{ include.caption }}{% else %}
     <ol class="parts" role="list">
-      <li><span class="parts__n" aria-hidden="true">1</span>W65C02S CPU</li>
-      <li><span class="parts__n" aria-hidden="true">2</span>AT28C256 EEPROM</li>
-      <li><span class="parts__n" aria-hidden="true">3</span>HM62256 RAM</li>
-      <li><span class="parts__n" aria-hidden="true">4</span>W65C22 interface chip</li>
-      <li><span class="parts__n" aria-hidden="true">5</span>74HC00 NAND gates</li>
-      <li><span class="parts__n" aria-hidden="true">6</span>Crystal oscillator</li>
-      <li><span class="parts__n" aria-hidden="true">7</span>16×2 LCD</li>
+      <li><button type="button" class="parts__btn" aria-pressed="false"><span class="parts__n" aria-hidden="true">1</span>W65C02S CPU</button></li>
+      <li><button type="button" class="parts__btn" aria-pressed="false"><span class="parts__n" aria-hidden="true">2</span>AT28C256 EEPROM</button></li>
+      <li><button type="button" class="parts__btn" aria-pressed="false"><span class="parts__n" aria-hidden="true">3</span>HM62256 RAM</button></li>
+      <li><button type="button" class="parts__btn" aria-pressed="false"><span class="parts__n" aria-hidden="true">4</span>W65C22 interface chip</button></li>
+      <li><button type="button" class="parts__btn" aria-pressed="false"><span class="parts__n" aria-hidden="true">5</span>74HC00 NAND gates</button></li>
+      <li><button type="button" class="parts__btn" aria-pressed="false"><span class="parts__n" aria-hidden="true">6</span>Crystal oscillator</button></li>
+      <li><button type="button" class="parts__btn" aria-pressed="false"><span class="parts__n" aria-hidden="true">7</span>16×2 LCD</button></li>
     </ol>
     {%- endif %}
   </figcaption>

@@ -5,5 +5,14 @@
 <li class="row{% if hue %} hue--{{ hue }}{% endif %}" data-light>
   <p class="row__date"><time datetime="{{ include.note.date | date: '%Y-%m-%d' }}">{{ include.note.date | date: "%-d %b %Y" }}</time><span class="row__time">{{ minutes }} min read</span></p>
   <{{ level }} class="row__title">{% if include.note.icon %}{% include icon.html name=include.note.icon class="icon--md" %}{% endif %}<a class="row__link" href="{{ include.note.url | relative_url }}">{{ include.note.title }}</a></{{ level }}>
-  <p class="row__summary">{{ include.note.description }}</p>
+  <div class="row__summary">
+    <p>{{ include.note.description }}</p>
+    {%- if include.note.topics %}
+    <ul class="row__topics" role="list" aria-label="Topics">
+      {%- for t in include.note.topics %}{%- assign slug = t | slugify %}
+      <li class="row__topic{% if site.data.topics[slug] %} hue--{{ site.data.topics[slug] }}{% endif %}">{{ t }}</li>
+      {%- endfor %}
+    </ul>
+    {%- endif %}
+  </div>
 </li>

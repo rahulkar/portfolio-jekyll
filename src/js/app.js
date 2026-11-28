@@ -11,6 +11,7 @@ import { initPlot } from "./plot.js";
 import { initLcd } from "./lcd.js";
 import { initMotion } from "./motion.js";
 import { initGlyphs } from "./glyphs.js";
+import { initParts } from "./parts.js";
 
 function start() {
   var root = document.documentElement;
@@ -29,6 +30,7 @@ function start() {
   initGlyphs(document);
   initPlot(document);
   initLcd(document);
+  initParts(document);
 
   // 404: show the path that failed to resolve (as text, never as HTML).
   var path = document.getElementById("err-path");

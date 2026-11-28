@@ -48,6 +48,7 @@
       detail: System context, components and data flows.
     - name: Roadmap in releases
       icon: milestone
+      detail: A phased plan from initial pilot to production rollout.
 - id: scale
   name: Scale
   hue: saturn

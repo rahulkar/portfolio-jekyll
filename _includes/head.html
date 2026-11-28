@@ -27,6 +27,85 @@
     ]
   }
   </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "@id": {{ "/#person" | absolute_url | jsonify }},
+    "name": {{ site.username | jsonify }},
+    "url": {{ site.url | append: "/" | jsonify }},
+    "jobTitle": {{ site.user_title | jsonify }},
+    "sameAs": [{{ "https://github.com/" | append: site.github_username | jsonify }}, {{ site.linkedin_url | jsonify }}, {{ site.credly_url | jsonify }}]
+  }
+  </script>
+  {%- if page.photos %}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ImageGallery",
+    "mainEntityOfPage": {{ page.url | absolute_url | jsonify }},
+    "associatedMedia": [
+      {%- for ph in page.photos %}
+      {
+        "@type": "ImageObject",
+        "contentUrl": {{ ph.path | absolute_url | jsonify }},
+        "url": {{ page.url | absolute_url | jsonify }},
+        "width": {{ ph.width }},
+        "height": {{ ph.height }},
+        "caption": {{ ph.caption | jsonify }},
+        "creator": { "@id": {{ "/#person" | absolute_url | jsonify }} }
+      }{% unless forloop.last %},{% endunless %}
+      {%- endfor %}
+    ]
+  }
+  </script>
+  {%- endif %}
+{%- elsif page.url == "/how-i-work/" %}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": {{ "/" | absolute_url | jsonify }} },
+      { "@type": "ListItem", "position": 2, "name": {{ page.title | jsonify }}, "item": {{ page.url | absolute_url | jsonify }} }
+    ]
+  }
+  </script>
+{%- elsif page.url == "/notes/" %}
+  {%- assign listed_notes = site.notes | sort: "date" | reverse -%}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "name": {{ page.title | jsonify }},
+    "description": {{ page.description | jsonify }},
+    "url": {{ page.url | absolute_url | jsonify }},
+    "author": { "@id": {{ "/#person" | absolute_url | jsonify }} },
+    "mainEntity": {
+      "@type": "ItemList",
+      "itemListElement": [
+        {%- for n in listed_notes %}
+        {
+          "@type": "ListItem",
+          "position": {{ forloop.index }},
+          "url": {{ n.url | absolute_url | jsonify }},
+          "name": {{ n.title | jsonify }}
+        }{% unless forloop.last %},{% endunless %}
+        {%- endfor %}
+      ]
+    }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": {{ "/" | absolute_url | jsonify }} },
+      { "@type": "ListItem", "position": 2, "name": {{ page.title | jsonify }}, "item": {{ page.url | absolute_url | jsonify }} }
+    ]
+  }
+  </script>
 {%- endif %}
 
   <link rel="preload" as="font" type="font/woff2" href="{{ "/assets/fonts/instrument-sans-v1.woff2" | relative_url }}" crossorigin>
@@ -53,15 +132,26 @@
   {
     "@context": "https://schema.org",
     "@type": "ProfilePage",
+    "@id": {{ "/#profilepage" | absolute_url | jsonify }},
     "url": {{ site.url | append: "/" | jsonify }},
+    "dateModified": {{ site.time | date_to_xmlschema | jsonify }},
     "mainEntity": {
       "@type": "Person",
+      "@id": {{ "/#person" | absolute_url | jsonify }},
       "name": {{ site.username | jsonify }},
+      "alternateName": {{ site.github_username | jsonify }},
       "url": {{ site.url | append: "/" | jsonify }},
+      "image": {{ "/assets/og-v5.png" | absolute_url | jsonify }},
       "jobTitle": {{ site.user_title | jsonify }},
       "description": {{ site.user_description | jsonify }},
       "email": {{ site.email | prepend: "mailto:" | jsonify }},
       "address": { "@type": "PostalAddress", "addressLocality": "Kolkata", "addressCountry": "IN" },
+      "homeLocation": { "@type": "Place", "name": "Kolkata, India" },
+      "hasOccupation": {
+        "@type": "Occupation",
+        "name": {{ site.user_title | jsonify }},
+        "occupationLocation": { "@type": "Country", "name": "India" }
+      },
       "knowsAbout": [{% for group in site.data.capabilities %}{% for item in group.items %}{{ item | jsonify }}{% unless forloop.last and forloop.parentloop.last %}, {% endunless %}{% endfor %}{% endfor %}],
       "sameAs": [{{ "https://github.com/" | append: site.github_username | jsonify }}, {{ site.linkedin_url | jsonify }}, {{ site.credly_url | jsonify }}]
     }

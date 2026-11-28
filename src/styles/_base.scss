@@ -153,6 +153,7 @@ main:focus {
   left: var(--margin);
   z-index: 10;
   padding: var(--s-3) var(--s-4);
+  border: 1px solid var(--on-ink);
   background: var(--ink);
   color: var(--on-ink);
   font-weight: 500;

@@ -44,7 +44,7 @@ export function initTopics(doc) {
   doc.addEventListener("click", function (e) {
     var a = e.target.closest ? e.target.closest("main a[href]") : null;
     if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    if (a.origin !== location.origin || a.pathname !== location.pathname) return;
+    if (a.origin !== location.origin || a.pathname !== location.pathname || a.hash) return;
     e.preventDefault();
     if (a.search !== location.search) history.pushState(null, "", a.pathname + a.search);
     apply(topicOf(a.search), true);

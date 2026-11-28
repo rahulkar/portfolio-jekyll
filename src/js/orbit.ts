@@ -37,32 +37,41 @@ const BAND: Partial<OrbitalHeroOptions> = {
 };
 
 const wide = window.matchMedia("(min-width: 64em)");
-const narrow = window.matchMedia("(max-width: 63.99em)");
 
 // The visitor can pause the orbit (src/js/motion.js): the choice is a class
 // on <html>, set before first paint by theme.js, and a change arrives as a
 // "motionchange" event on the document.
 const paused = () => document.documentElement.classList.contains("motion-paused");
+const inspected = () => document.documentElement.classList.contains("orbit-inspect");
 
 // Each host names its own layout: data-orbital-hero="wide" or "narrow".
 function start() {
+  const active = new Set<OrbitalHero>();
   document.querySelectorAll<HTMLElement>("[data-orbital-hero]").forEach((host) => {
     const isWide = host.dataset.orbitalHero === "wide";
-    const media = isWide ? wide : narrow;
     const frame = isWide ? STAGE : BAND;
     let hero: OrbitalHero | null = null;
     const sync = () => {
-      if (media.matches && !hero) hero = mountOrbitalHero(host, { ...frame, paused: paused() });
-      else if (!media.matches && hero) {
+      const shouldMount = isWide ? wide.matches : !wide.matches;
+      if (shouldMount && !hero) {
+        hero = mountOrbitalHero(host, { ...frame, paused: paused(), inspect: inspected() });
+        active.add(hero);
+      } else if (!shouldMount && hero) {
+        active.delete(hero);
         hero.destroy();
         hero = null;
       }
     };
     sync();
-    media.addEventListener("change", sync);
-    document.addEventListener("motionchange", () => {
-      if (hero) hero.setPaused(paused());
-    });
+    wide.addEventListener("change", sync);
+  });
+  document.addEventListener("motionchange", () => {
+    const isPaused = paused();
+    active.forEach((hero) => hero.setPaused(isPaused));
+  });
+  document.addEventListener("orbitinspect", () => {
+    const isInspect = inspected();
+    active.forEach((hero) => hero.setInspect(isInspect));
   });
 }
 

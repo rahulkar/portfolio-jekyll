@@ -5,7 +5,7 @@
 // opentype.js, so the renderer never has to match font names. Versioned
 // filenames are deliberate: the live site caches /assets/* for a year.
 // Not part of `npm run build`; outputs are committed.
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import opentype from "opentype.js";
@@ -139,6 +139,85 @@ function og(f) {
   return svg(1200, 630, body);
 }
 
+const RULE = "#D6D4CD";
+const INSET = "#ECEAE4";
+const ART_STYLE = `<style>
+.art{fill:none;stroke:${INK2};stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round}
+.art__key{stroke:${INK}}
+.art__guide{stroke:${INK3};stroke-width:1}
+.art__faint{stroke:${INK3};stroke-width:1;stroke-dasharray:3 3}
+.art__columns{stroke:${RULE};stroke-width:1;stroke-dasharray:2 3}
+.art__paper{fill:${BG}}
+.art__fill,.art__glass{fill:${INSET}}
+.art__ink{fill:${INK};stroke:none}
+.art__notch{fill:${INSET};stroke:none}
+.art__pins{stroke:${INK};stroke-width:1.75;stroke-linecap:butt}
+.art__wire{stroke-width:2}
+.art__holes{stroke:${INK3};stroke-width:2;stroke-linecap:butt;stroke-dasharray:2 6}
+.art__holes--grid{stroke:${INK2};stroke-dasharray:2 5}
+.art__holes--cells{stroke:${RULE};stroke-width:7;stroke-dasharray:2.5 1}
+.art__holes--ticks{stroke-width:4;stroke-dasharray:1 8.5}
+</style>`;
+
+function inlineArt(name, x, y, w) {
+  const file = `_includes/art/${name}.html`;
+  if (!existsSync(file)) return "";
+  const markup = readFileSync(file, "utf8").replace(/\{%-?\s*comment\s*-?%\}[\s\S]*?\{%-?\s*endcomment\s*-?%\}/g, "").trim();
+  const view = /viewBox="0 0 (\d+) (\d+)"/.exec(markup);
+  const h = view ? (w * Number(view[2])) / Number(view[1]) : (w * 4) / 7;
+  return markup.replace(/<svg\b[^>]*>/, (tag) =>
+    tag
+      .replace(/\swidth="[^"]*"/, ` x="${x}" y="${y.toFixed(1)}" width="${w}"`)
+      .replace(/\sheight="[^"]*"/, ` height="${h.toFixed(1)}"`)
+      .replace(/\s(aria-hidden|focusable)="[^"]*"/g, "")
+  );
+}
+
+// ------------------------------------------------------ subpage og cards --
+function ogHowIWork(f) {
+  let body = text(f.mono, "www.rahulkar.com/how-i-work", 80, 86, 18, INK3);
+  body += `<rect x="80" y="114" width="1040" height="2" fill="${INK}"/>`;
+  body += text(f.s600, "How I work", 76, 206, 84, INK, { tracking: -0.035 });
+  body += text(f.s450, "A four-step playbook for enterprise delivery.", 80, 256, 28, INK2, { tracking: -0.01 });
+  const steps = [
+    ["01", "Discover", "discover"],
+    ["02", "Prototype", "prototype"],
+    ["03", "Architect", "architect"],
+    ["04", "Scale", "scale"],
+  ];
+  body += `<rect x="80" y="330" width="1040" height="1.5" fill="${INK3}"/>`;
+  steps.forEach(([num, label, artName], i) => {
+    const x = 80 + i * 268;
+    body += `<rect x="${x}" y="294" width="38" height="22" fill="${INK}"/>`;
+    body += text(f.mono, num, x + 19, 310, 13, BG, { anchor: "middle" });
+    body += text(f.s600, label, x + 48, 313, 24, INK, { tracking: -0.02 });
+    body += `<rect x="${x}" y="350" width="236" height="156" fill="none" stroke="${RULE}" stroke-width="1.5"/>`;
+    body += inlineArt(artName, x + 14, 362, 208);
+  });
+  body += text(f.mono, "RAHUL KAR · ENTERPRISE SOLUTION ARCHITECT", 80, 566, 17, INK3, { tracking: 0.06 });
+  return svg(1200, 630, ART_STYLE + body);
+}
+
+function ogNotes(f) {
+  let body = text(f.mono, "www.rahulkar.com/notes", 80, 86, 18, INK3);
+  body += `<rect x="80" y="114" width="1040" height="2" fill="${INK}"/>`;
+  body += text(f.s600, "Notes", 76, 214, 92, INK, { tracking: -0.035 });
+  body += text(f.s450, "AI agents, solution architecture, 6502 hardware,", 80, 272, 28, INK2, { tracking: -0.01 });
+  body += text(f.s450, "vintage silicon, and minimal web engineering.", 80, 310, 28, INK2, { tracking: -0.01 });
+  const plates = ["agent-loop", "silicon", "breadboard"];
+  plates.forEach((name, i) => {
+    const artName = existsSync(`_includes/art/${name}.html`) ? name : "site";
+    const x = 702 + (i % 2) * 214;
+    const y = i < 2 ? 168 : 338;
+    const w = i === 2 ? 418 : 204;
+    const h = 154;
+    body += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="${RULE}" stroke-width="1.5"/>`;
+    body += inlineArt(artName, x + (w - 180) / 2, y + 26, 180);
+  });
+  body += text(f.mono, "RAHUL KAR · TECHNICAL WRITE-UPS", 80, 566, 17, INK3, { tracking: 0.06 });
+  return svg(1200, 630, ART_STYLE + body);
+}
+
 // ------------------------------------------------------ banners and cards --
 function banner(f, o) {
   let body = text(f.s600, "Rahul Kar", o.x - o.name * 0.03, o.nameY, o.name, INK, { tracking: -0.04 });
@@ -162,10 +241,13 @@ async function main() {
   writeFileSync("favicon.ico", ico);
   writeFileSync(`assets/icons/apple-touch-icon-${V}.png`, render(tile, 180));
 
-  // Share card.
+  // Share cards.
   const card = og(f);
   writeFileSync(join(cache, "og.svg"), card);
   writeFileSync(`assets/og-${V}.png`, render(card, 1200));
+  mkdirSync("assets/og", { recursive: true });
+  writeFileSync(`assets/og/how-i-work-${V}.png`, render(ogHowIWork(f), 1200));
+  writeFileSync(`assets/og/notes-${V}.png`, render(ogNotes(f), 1200));
 
   // LinkedIn keeps the left 440 px clear for the profile photo overlay.
   writeFileSync(`assets/brand/linkedin-banner-${V}.png`, render(banner(f, {

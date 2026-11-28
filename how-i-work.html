@@ -1,8 +1,14 @@
 ---
 layout: default
 title: How I work
-description: The steps Rahul Kar usually follows on a project (discover, prototype, architect, scale) and what each one produces.
+description: "Rahul Kar's 4-step solution architecture and delivery playbook: Discover, Prototype, Architect, and Scale — from proof of concept to CI/CD."
+last_modified_at: 2026-11-28
 permalink: /how-i-work/
+image:
+  path: /assets/og/how-i-work-v5.png
+  width: 1200
+  height: 630
+  alt: "How I work: Discover, Prototype, Architect, Scale — Rahul Kar"
 ---
 {%- assign steps = site.data.playbook -%}
 <div class="wrap grid page approach">
@@ -43,4 +49,9 @@ permalink: /how-i-work/
     </li>
     {%- endfor %}
   </ol>
+
+  <aside class="approach__cta" aria-label="Start a conversation">
+    <p class="approach__cta-text">Have a system to untangle or a risky part to prototype?</p>
+    {% include book-cta.html %}
+  </aside>
 </div>

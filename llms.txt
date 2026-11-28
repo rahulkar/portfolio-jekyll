@@ -1,0 +1,32 @@
+# Rahul Kar
+
+> Enterprise Solution Architect & Technology Lead based in Kolkata, India, with 11+ years in IT. Currently focused on Generative AI, AI agents, and AI loops (Google ADK); previously test automation, CI/CD, DevOps, and cloud.
+
+## Core Pages
+
+- [Home](https://www.rahulkar.com/): Overview, live Kolkata IST datum scale, career progression, and 6502 hardware showcase.
+- [How I work](https://www.rahulkar.com/how-i-work/): Four-stage enterprise delivery playbook — Discover, Prototype, Architect, Scale.
+- [Notes](https://www.rahulkar.com/notes/): Technical write-ups on AI agents, solution architecture, retro computing, vintage silicon, and minimal web engineering.
+- [Atom feed](https://www.rahulkar.com/feed.xml): Full-text Atom feed for all notes.
+
+## Background & Capabilities
+
+- **Quality engineering and automation**: Automation frameworks, Playwright, API tooling, Java, Python, JavaScript
+- **DevOps and cloud**: Jenkins, GitLab CI/CD, Azure DevOps, Docker, AWS, Azure
+- **Architecture and delivery**: Solution architecture, Proofs of concept, Enterprise delivery, Platform strategy, Roadmapping
+- **Agentic AI**: Generative AI, LLMs, AI agents, AI loops, Google ADK
+
+## Delivery Playbook
+
+1. **Discover**: Understand the problem, constraints, and existing systems (Problem statement, Map of current systems, Risks and open questions, Shortlist to prototype).
+2. **Prototype**: Build a proof of concept to test the risky parts first (Working proof of concept, Effort and cost estimate, Go / no-go decision).
+3. **Architect**: Solution architecture, platform strategy, and phased roadmap (Architecture diagrams, Roadmap in releases).
+4. **Scale**: CI/CD pipelines, test automation, and delivery (CI/CD pipelines, Runbooks and documentation).
+
+## Contact & Profiles
+
+- Email: kar.rahul@pm.me
+- GitHub: https://github.com/rahulkar
+- LinkedIn: https://www.linkedin.com/in/karrahul/
+- Credly: https://www.credly.com/users/rahul-kar
+- vCard: https://www.rahulkar.com/assets/rahul-kar-v3.vcf

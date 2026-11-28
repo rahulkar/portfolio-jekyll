@@ -78,9 +78,11 @@ $stage-fade: var(--s-9);
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  height: 14rem;
+  height: 15rem;
   margin-top: var(--s-5);
+  margin-bottom: var(--s-2);
   background: var(--bg);
+  touch-action: pan-y;
   // Both edges fade out, so in the light theme the band is not a hard bar.
   -webkit-mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent);
   mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent);
@@ -98,4 +100,14 @@ $stage-fade: var(--s-9);
   @include wide {
     display: none;
   }
+}
+
+.orbit-band__caption {
+  @include label;
+  position: absolute;
+  right: var(--margin);
+  bottom: var(--s-4);
+  z-index: 2;
+  color: var(--ink-3);
+  pointer-events: none;
 }

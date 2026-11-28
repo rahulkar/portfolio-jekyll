@@ -1,0 +1,17 @@
+{%- comment -%} Agent loop: a bounded state machine cycling through plan, tool call, verify and stop, with a human gate on the exit path. {%- endcomment -%}
+<svg class="art art--agent-loop" width="280" height="160" viewBox="0 0 280 160" aria-hidden="true" focusable="false">
+  <rect class="art__faint" x="28" y="22" width="224" height="116" rx="58"/>
+  <path class="art__key" d="M84 44h112a36 36 0 0 1 0 72H84a36 36 0 0 1 0-72z" pathLength="1"/>
+  <path d="M135 40l6 4-6 4M145 112l-6 4 6 4" pathLength="1"/>
+  <rect class="art__paper art__key" x="62" y="30" width="44" height="28" rx="2" pathLength="1"/>
+  <rect class="art__paper" x="174" y="30" width="44" height="28" rx="2" pathLength="1"/>
+  <rect class="art__paper" x="174" y="102" width="44" height="28" rx="2" pathLength="1"/>
+  <rect class="art__paper art__key" x="62" y="102" width="44" height="28" rx="2" pathLength="1"/>
+  <path class="art__guide" d="M70 40h28M70 48h18M182 40h28M182 48h20M182 112h28M182 120h16M70 112h28M70 120h20" pathLength="1"/>
+  <path class="art__key" d="M232 80h32M258 76l6 4-6 4" pathLength="1"/>
+  <path class="art__paper art__key" d="M238 72l8 8-8 8-8-8z" pathLength="1"/>
+  <g class="art__ink">
+    <circle cx="84" cy="44" r="1.75"/><circle cx="196" cy="44" r="1.75"/>
+    <circle cx="196" cy="116" r="1.75"/><circle cx="84" cy="116" r="1.75"/>
+  </g>
+</svg>

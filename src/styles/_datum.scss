@@ -196,6 +196,20 @@
 
 .datum__hint-touch { display: none; }
 
+.datum__reset {
+  @include label;
+  margin-left: auto;
+  padding: 0 var(--s-2);
+  min-height: 44px;
+  margin-block: -10px;
+  border: 1px solid var(--ink-3);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
 @media (hover: none), (pointer: coarse) {
   .datum__hint-hover { display: none; }
   .datum__hint-touch { display: inline; }

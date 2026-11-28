@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /feed/
 
 Sitemap: https://www.rahulkar.com/sitemap.xml

@@ -10,6 +10,23 @@ image:
   width: 1200
   height: 630
   alt: "Vintage silicon, a note by Rahul Kar, with a line drawing of three chips"
+photos:
+  - path: /assets/img/apollo-agc-chip-1-1280.jpg
+    width: 1280
+    height: 874
+    caption: "Apollo Guidance Computer dual three-input NOR gate logic chip in potting compound, on an anti-static bag."
+  - path: /assets/img/apollo-agc-chip-2-1280.jpg
+    width: 1280
+    height: 996
+    caption: "Apollo Guidance Computer logic chip in potting compound from a lower angle."
+  - path: /assets/img/intel-c4004-1280.jpg
+    width: 1280
+    height: 546
+    caption: "Intel C4004 4-bit microprocessor in white ceramic package with gold lid, marked C4004 K0706."
+  - path: /assets/img/intel-pentium-a80501-60-960.jpg
+    width: 960
+    height: 1013
+    caption: "Intel Pentium A80501-60 microprocessor in 273-pin ceramic PGA package, marked SX835 and INTEL ©1992."
 ---
 Three chips from my vintage CPU collection, oldest first.
 

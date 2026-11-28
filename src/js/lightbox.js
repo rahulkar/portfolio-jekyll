@@ -88,9 +88,23 @@ export function initLightbox(doc) {
       show(at - 1);
     }
   });
-  // A click beside the photo (on the dialog or the empty figure) closes it.
+  // A click beside the photo (on the dialog, the empty figure, or the
+  // letterboxed padding around a fitted image) closes it.
+  function outsidePhoto(e) {
+    if (e.target === dialog || e.target === figure) return true;
+    if (e.target !== img || !img.naturalWidth || !img.naturalHeight) return false;
+    var r = img.getBoundingClientRect();
+    if (!r.width || !r.height) return false;
+    var nat = img.naturalWidth / img.naturalHeight;
+    var box = r.width / r.height;
+    var drawnW = nat < box ? r.height * nat : r.width;
+    var drawnH = nat > box ? r.width / nat : r.height;
+    var padX = (r.width - drawnW) / 2;
+    var padY = (r.height - drawnH) / 2;
+    return e.clientX < r.left + padX || e.clientX > r.right - padX || e.clientY < r.top + padY || e.clientY > r.bottom - padY;
+  }
   dialog.addEventListener("click", function (e) {
-    if (e.target === dialog || e.target === figure) dialog.close();
+    if (outsidePhoto(e)) dialog.close();
   });
   dialog.addEventListener("close", function () {
     if (opener) opener.focus({ preventScroll: true });

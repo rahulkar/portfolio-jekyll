@@ -89,6 +89,8 @@ export type OrbitalHeroOptions = {
   interactive: boolean;
   /** Freeze on the current frame, whatever the pointer does. */
   paused: boolean;
+  /** Draw telemetry labels (planet names, AU distances, solar apex). */
+  inspect: boolean;
   /** Fill behind the scene. A page can set it to match its own dark background. */
   background: string;
   sunColor: string;
@@ -97,6 +99,8 @@ export type OrbitalHeroOptions = {
 export type OrbitalHero = {
   /** Holds the scene on its current frame, or lets it run again. While held the camera ignores the pointer; it still follows the scroll. */
   setPaused(paused: boolean): void;
+  /** Toggles hairline telemetry labels on the canvas. */
+  setInspect(inspect: boolean): void;
   /** Stops the loop and removes the canvas and listeners. */
   destroy(): void;
 };
@@ -145,6 +149,7 @@ const DEFAULTS: OrbitalHeroOptions = {
   showSunTrack: true,
   interactive: true,
   paused: false,
+  inspect: false,
   background: "#000000",
   sunColor: "#FFF2CC",
 };
@@ -189,7 +194,7 @@ type Elements = {
 
 type Shot = { el: Elements; x: number; y: number; depth: number; s: number };
 
-const NOOP: OrbitalHero = { setPaused() {}, destroy() {} };
+const NOOP: OrbitalHero = { setPaused() {}, setInspect() {}, destroy() {} };
 
 /** Kepler's equation M = E - e sin E, solved for the eccentric anomaly. */
 function eccentricAnomaly(M: number, e: number): number {
@@ -686,7 +691,8 @@ function createHero(
     }
 
     /* Orbit guides. */
-    if (opts.showOrbits) {
+    if (opts.showOrbits || opts.inspect) {
+      const guideAlpha = opts.showOrbits ? 0.3 : 0.14;
       for (const el of elems) {
         const [r, g, b] = el.rgb;
         const steps = 160;
@@ -713,7 +719,7 @@ function createHero(
         ctx.strokeStyle = `rgba(${r},${g},${b},${0.045 * k})`;
         ctx.lineWidth = 4;
         ctx.stroke();
-        ctx.strokeStyle = `rgba(${r},${g},${b},${0.3 * k})`;
+        ctx.strokeStyle = `rgba(${r},${g},${b},${guideAlpha * k})`;
         ctx.lineWidth = 1;
         ctx.stroke();
       }
@@ -817,6 +823,43 @@ function createHero(
     while (idx < shots.length) drawShot(shots[idx++]);
 
     ctx.globalCompositeOperation = "source-over";
+
+    /* Inspect mode: hairline telemetry labels for the planets and solar apex. */
+    if (opts.inspect) {
+      ctx.save();
+      ctx.font = '10px "Fragment Mono", ui-monospace, monospace';
+      ctx.textBaseline = "middle";
+      for (const o of shots) {
+        if (o.x < 16 || o.x > width - 16 || o.y < 16 || o.y > height - 16) continue;
+        const [r, g, b] = o.el.rgb;
+        const rightSide = o.x < width - 110;
+        const dx = rightSide ? 14 : -14;
+        ctx.strokeStyle = `rgba(${r},${g},${b},0.75)`;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(o.x, o.y);
+        ctx.lineTo(o.x + dx, o.y - 10);
+        ctx.lineTo(o.x + dx + (rightSide ? 6 : -6), o.y - 10);
+        ctx.stroke();
+        ctx.fillStyle = "rgba(236,234,228,0.92)";
+        ctx.textAlign = rightSide ? "left" : "right";
+        const au = o.el.p.a < 10 ? o.el.p.a.toFixed(2) : o.el.p.a.toFixed(1);
+        ctx.fillText(`${o.el.p.name.toUpperCase()} · ${au} AU`, o.x + dx + (rightSide ? 10 : -10), o.y - 10);
+      }
+      project(DIR.x * 0.85, DIR.y * 0.85, DIR.z * 0.85);
+      if (P.ok) {
+        ctx.strokeStyle = "rgba(255,242,204,0.65)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(P.x, P.y);
+        ctx.stroke();
+        ctx.fillStyle = "rgba(255,242,204,0.9)";
+        ctx.textAlign = P.x >= cx ? "left" : "right";
+        ctx.fillText("19.4 KM/S → HERCULES", P.x + (P.x >= cx ? 6 : -6), P.y);
+      }
+      ctx.restore();
+    }
 
     /* The veil that copy sits on. Heavy at the edge, then off quickly: a
        straight ramp would grey the whole frame. */
@@ -949,6 +992,10 @@ function createHero(
     setPaused(paused: boolean) {
       opts.paused = paused;
       kick();
+    },
+    setInspect(inspect: boolean) {
+      opts.inspect = inspect;
+      render(years);
     },
     destroy() {
       running = false;

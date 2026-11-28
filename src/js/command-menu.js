@@ -17,6 +17,9 @@ export function initCommandMenu(doc) {
   var empty = dialog.querySelector(".cmdk__empty");
   var status = dialog.querySelector("[data-cmdk-status]");
   var groups = [].slice.call(dialog.querySelectorAll(".cmdk__group"));
+  // Only keep "Inspect the orbit" on pages that actually mount an orbital stage.
+  var inspectItem = doc.getElementById("cmdk-inspect");
+  if (inspectItem && !doc.querySelector("[data-orbital-hero]")) inspectItem.remove();
   var rows = [].slice.call(dialog.querySelectorAll('[role="option"]')).map(function (el) {
     var label = el.querySelector(".cmdk__label");
     var hint = el.querySelector(".cmdk__hint");
@@ -32,8 +35,21 @@ export function initCommandMenu(doc) {
   var shown = rows;
   var active = null;
   var opener = null;
+  var lcdMode = false;
+  var defaultPlaceholder = input.getAttribute("placeholder") || "";
   var timers = { say: 0, close: 0, hint: 0 };
   var mac = /Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent || "");
+
+  var BIO_MD = [
+    "# Rahul Kar",
+    "",
+    "**Enterprise Solution Architect & Technology Lead** · 11+ years in IT · Kolkata, India",
+    "",
+    "- **Now:** Generative AI, AI agents, AI loops, Google ADK",
+    "- **Before:** Quality engineering, test automation (Playwright), CI/CD, DevOps, AWS & Azure",
+    "- **Web:** https://www.rahulkar.com/",
+    "- **Email:** kar.rahul@pm.me",
+  ].join("\n");
 
   function rowFor(el) {
     for (var i = 0; i < rows.length; i++) if (rows[i].el === el) return rows[i];
@@ -62,6 +78,7 @@ export function initCommandMenu(doc) {
       if (action === "theme") r.text = themeBtn && themeBtn.getAttribute("aria-pressed") === "true" ? "Switch to light theme" : "Switch to dark theme";
       if (action === "grid") r.text = gridShown() ? "Hide layout grid" : "Show layout grid";
       if (action === "motion") r.text = motionPaused(doc) ? "Play the orbit" : "Pause the orbit";
+      if (action === "inspect") r.text = doc.documentElement.classList.contains("orbit-inspect") ? "Hide orbit telemetry" : "Inspect the orbit";
     });
   }
 
@@ -165,6 +182,33 @@ export function initCommandMenu(doc) {
       say(motionPaused(doc) ? "Orbit paused." : "Orbit playing.");
       return;
     }
+    if (action === "inspect") {
+      var on = !doc.documentElement.classList.contains("orbit-inspect");
+      doc.documentElement.classList.toggle("orbit-inspect", on);
+      doc.dispatchEvent(new CustomEvent("orbitinspect"));
+      close();
+      return;
+    }
+    if (action === "lcd") {
+      lcdMode = true;
+      input.value = "";
+      input.maxLength = 32;
+      input.setAttribute("placeholder", "Type up to 32 chars for the 16×2 LCD (Enter to send)");
+      say("LCD input mode. Type a message and press Enter, or press Enter empty to cycle screens.");
+      input.focus();
+      return;
+    }
+    if (action === "bio") {
+      copyText(BIO_MD).then(function () {
+        flash(r, "Copied");
+        say("Markdown bio copied.");
+        timers.close = setTimeout(close, 700);
+      }, function () {
+        flash(r, "Blocked");
+        say("Copying was blocked.");
+      });
+      return;
+    }
     if (action === "copy") {
       var address = email();
       copyText(address).then(function () {
@@ -178,6 +222,8 @@ export function initCommandMenu(doc) {
       return;
     }
     if (!href) return;
+    // Do not snap focus back to the header trigger when navigating away or to a section.
+    opener = null;
     close();
     if (el.hasAttribute("data-download")) {
       var a = doc.createElement("a");
@@ -193,9 +239,17 @@ export function initCommandMenu(doc) {
     window.location.assign(href);
   }
 
+  function exitLcdMode() {
+    if (!lcdMode) return;
+    lcdMode = false;
+    input.removeAttribute("maxlength");
+    input.setAttribute("placeholder", defaultPlaceholder);
+  }
+
   function open() {
     if (dialog.open) return;
     clearTimeout(timers.close);
+    exitLcdMode();
     opener = doc.activeElement;
     relabel();
     input.value = "";
@@ -207,11 +261,29 @@ export function initCommandMenu(doc) {
 
   function close() {
     clearTimeout(timers.close);
+    exitLcdMode();
     if (dialog.open) dialog.close();
   }
 
-  input.addEventListener("input", filter);
+  input.addEventListener("input", function () {
+    if (lcdMode) {
+      if (input.value) doc.dispatchEvent(new CustomEvent("lcdwrite", { detail: { text: input.value } }));
+      return;
+    }
+    filter();
+  });
   input.addEventListener("keydown", function (e) {
+    if (lcdMode) {
+      if (e.key === "Enter" && !e.isComposing) {
+        e.preventDefault();
+        doc.dispatchEvent(new CustomEvent("lcdwrite", { detail: { text: input.value } }));
+        say(input.value ? "Sent to 6502 LCD." : "Cycled 6502 LCD.");
+        close();
+        var lcd = doc.querySelector("[data-lcd]");
+        if (lcd && lcd.scrollIntoView) lcd.scrollIntoView({ block: "nearest" });
+      }
+      return;
+    }
     if (e.key === "ArrowDown") { e.preventDefault(); move(1); }
     else if (e.key === "ArrowUp") { e.preventDefault(); move(-1); }
     else if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); run(active); }

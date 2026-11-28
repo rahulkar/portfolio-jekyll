@@ -283,10 +283,34 @@
 .row:hover .row__link { @include draw-line-on; }
 
 .row__summary {
+  display: grid;
+  gap: var(--s-2);
   font-size: var(--fs-small);
   line-height: 1.45;
   color: var(--ink-2);
   padding-top: 0.2em;
+}
+
+.row__topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-4);
+}
+
+.row__topic {
+  @include label;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--ink-3);
+
+  &[class*="hue--"]::before {
+    content: "";
+    flex: none;
+    width: 0.375rem;
+    height: 0.375rem;
+    background: var(--hue);
+  }
 }
 
 /* Figure ------------------------------------------------------------------ */
@@ -384,13 +408,30 @@
   gap: var(--s-1) var(--s-4);
 
   > li {
-    display: flex;
-    align-items: baseline;
-    gap: var(--s-2);
     transition: color 120ms var(--ease);
   }
 
-  > li:hover { color: var(--ink); }
+  > li:hover,
+  > li.is-active { color: var(--ink); }
+}
+
+.parts__btn {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-2);
+  width: 100%;
+  padding: 0.25rem 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  @media (hover: none), (pointer: coarse) {
+    min-height: 44px;
+    align-items: center;
+  }
 }
 
 .parts__n {
@@ -410,7 +451,7 @@ $parts: cpu, rom, ram, via, nand, osc, lcd;
 @each $part in $parts {
   $i: list.index($parts, $part);
 
-  .figure--parts:has(.parts > li:nth-child(#{$i}):hover) .callout--#{$part} {
+  .figure--parts:has(.parts > li:nth-child(#{$i}):is(:hover, :focus-within, .is-active)) .callout--#{$part} {
     @include callout-on;
   }
 

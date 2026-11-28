@@ -4,7 +4,7 @@ const AxeBuilder = require("@axe-core/playwright").default;
 // Console noise that is not the site's fault (local antivirus injection).
 const IGNORED = [/kaspersky/i];
 
-const PAGES = ["/", "/how-i-work/", "/notes/", "/notes/vintage-silicon/", "/notes/6502-on-two-breadboards/", "/notes/how-this-site-is-built/", "/404.html"];
+const PAGES = ["/", "/how-i-work/", "/notes/", "/notes/designing-reliable-ai-agent-loops/", "/notes/risk-first-solution-architecture/", "/notes/vintage-silicon/", "/notes/6502-on-two-breadboards/", "/notes/how-this-site-is-built/", "/404.html"];
 const SCHEMES = ["light", "dark"];
 const INK = { light: "rgb(22, 22, 21)", dark: "rgb(236, 234, 228)" };
 const ACCENT = { light: "rgb(196, 43, 28)", dark: "rgb(238, 90, 63)" };
@@ -212,6 +212,12 @@ test.describe("home page", () => {
     expect(await shadow()).toBe("none");
     await page.locator("#about .parts li").nth(3).hover();
     await expect.poll(shadow).toContain("rgba(18, 18, 17, 0.55)");
+    await page.mouse.move(0, 0);
+    await page.locator("#about .parts li .parts__btn").nth(3).click();
+    await expect(page.locator("#about .parts li").nth(3)).toHaveClass(/is-active/);
+    await expect(page.locator("#about .parts li .parts__btn").nth(3)).toHaveAttribute("aria-pressed", "true");
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#about .parts li").nth(3)).not.toHaveClass(/is-active/);
   });
 
   test("about, notes and contact", async ({ page }) => {
@@ -473,6 +479,21 @@ test.describe("command menu", () => {
     await expect(menu(page)).toBeHidden();
   });
 
+  test("orbit inspect and 6502 LCD commands work from the menu", async ({ page }, testInfo) => {
+    onlyDesktop(testInfo);
+    await openPage(page, "/");
+    await page.keyboard.press("Control+K");
+    await input(page).fill("inspect");
+    await page.keyboard.press("Enter");
+    await expect(page.locator("html")).toHaveClass(/orbit-inspect/);
+    await page.keyboard.press("Control+K");
+    await input(page).fill("6502 lcd");
+    await page.keyboard.press("Enter");
+    await input(page).fill("Hello 65C02!");
+    await page.keyboard.press("Enter");
+    await expect(menu(page)).toBeHidden();
+  });
+
   for (const scheme of SCHEMES) {
     test(`is accessible while open (axe, ${scheme})`, async ({ page }, testInfo) => {
       onlyDesktop(testInfo);
@@ -546,7 +567,7 @@ test.describe("approach page", () => {
   test("prints as a one-page brief", async ({ page }, testInfo) => {
     await openPage(page, "/how-i-work/");
     await page.emulateMedia({ media: "print" });
-    for (const sel of [".site-header", ".colophon", ".book", ".skip-link"]) await expect(page.locator(sel)).toBeHidden();
+    for (const sel of [".site-header", ".colophon", ".book", ".approach__cta", ".skip-link"]) await expect(page.locator(sel)).toBeHidden();
     await expect(page.locator(".print-only")).toBeVisible();
     expect(await page.locator("h1").evaluate((el) => parseFloat(getComputedStyle(el).fontSize))).toBeLessThanOrEqual(30);
     expect(await page.locator(".playbook__stage p").first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize))).toBeLessThanOrEqual(17);
@@ -598,12 +619,12 @@ test.describe("notes", () => {
   test("index lists every note as a card, newest first", async ({ page }) => {
     await openPage(page, "/notes/");
     await expect(page.locator("h1")).toHaveText("Notes");
-    await expect(page.locator(".note-card")).toHaveCount(3);
-    await expect(page.locator(".note-card__title")).toHaveText(["Vintage silicon", "A 6502 computer on two breadboards", "How this site is built"]);
+    await expect(page.locator(".note-card")).toHaveCount(5);
+    await expect(page.locator(".note-card__title")).toHaveText(["Designing reliable AI agent loops", "Risk-first solution architecture", "Vintage silicon", "A 6502 computer on two breadboards", "How this site is built"]);
     await expect(page.locator(".note-card__meta").first()).toHaveText(/^\d{1,2} \w{3} \d{4}\s·\s\d+ min read$/);
-    await expect(page.locator(".note-card .note-card__art > svg.art")).toHaveCount(3);
+    await expect(page.locator(".note-card .note-card__art > svg.art")).toHaveCount(5);
     await expect(page.locator('main a[href="/feed.xml"]')).toHaveCount(1);
-    await expect(page.locator(".notes-index__meta")).toContainText("3 notes");
+    await expect(page.locator(".notes-index__meta")).toContainText("5 notes");
     // The whole card is the title link's target.
     const [card, link] = await Promise.all([page.locator(".note-card__inner").first().boundingBox(), page.locator(".note-card__link").first().evaluate((el) => {
       const r = getComputedStyle(el, "::after");
@@ -615,7 +636,7 @@ test.describe("notes", () => {
 
   test("the grid closes every row: three across from 1024px, the first card wide at tablet width", async ({ browser }, testInfo) => {
     onlyDesktop(testInfo);
-    for (const [width, expected] of [[1440, [1, 1, 1]], [768, [2, 1, 1]], [390, [1, 1, 1]]]) {
+    for (const [width, expected] of [[1440, [2, 2, 1, 1, 1]], [768, [2, 1, 1, 1, 1]], [390, [1, 1, 1, 1, 1]]]) {
       const ctx = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: "reduce", baseURL: testInfo.project.use.baseURL || "http://127.0.0.1:4173" });
       const p = await ctx.newPage();
       await p.goto("/notes/");
@@ -624,7 +645,7 @@ test.describe("notes", () => {
       const widths = await p.locator(".note-card").evaluateAll((els) => els.map((el) => el.getBoundingClientRect().width));
       const spans = widths.map((w) => Math.round((w / Math.min(...widths)) * 10) / 10);
       expect(spans.map(Math.round), `${width}px`).toEqual(expected);
-      if (width === 1440) expect(new Set(tops).size).toBe(1);
+      if (width === 1440) expect(new Set(tops).size).toBe(2);
       await ctx.close();
     }
   });
@@ -633,9 +654,9 @@ test.describe("notes", () => {
     await openPage(page, "/notes/");
     const topics = page.getByRole("navigation", { name: "Topics" });
     await expect(topics).toBeVisible();
-    await expect(topics.locator(".topic")).toHaveText(["All, 3 notes", "Electronics, 1 note", "Retro computing, 2 notes", "Silicon, 1 note", "Web, 1 note"]);
+    await expect(topics.locator(".topic")).toHaveText(["All, 5 notes", "Agentic AI, 1 note", "Architecture, 2 notes", "Delivery, 1 note", "Electronics, 1 note", "Retro computing, 2 notes", "Silicon, 1 note", "Web, 1 note"]);
     // Chrome puts a space before the count's hidden comma: "All , 3 notes".
-    await expect(topics.locator('[aria-current="true"]')).toHaveAccessibleName(/^All ?, 3 notes$/);
+    await expect(topics.locator('[aria-current="true"]')).toHaveAccessibleName(/^All ?, 5 notes$/);
     await topics.locator('[data-topic="retro-computing"]').click();
     await expect(page).toHaveURL(/\/notes\/\?topic=retro-computing$/);
     await expect(page.locator(".note-card__title")).toHaveText(["Vintage silicon", "A 6502 computer on two breadboards"]);
@@ -648,7 +669,7 @@ test.describe("notes", () => {
     await expect(page.locator(".note-card")).toHaveCount(2);
     await page.goBack();
     await expect(page).toHaveURL(/\/notes\/$/);
-    await expect(page.locator(".note-card")).toHaveCount(3);
+    await expect(page.locator(".note-card")).toHaveCount(5);
   });
 
   test("a topic link on a note lands on the filtered list; an unknown topic shows every note", async ({ page }) => {
@@ -658,7 +679,7 @@ test.describe("notes", () => {
     await page.waitForSelector("html.is-ready");
     await expect(page.locator(".note-card__title")).toHaveText(["How this site is built"]);
     await openPage(page, "/notes/?topic=nothing-here");
-    await expect(page.locator(".note-card")).toHaveCount(3);
+    await expect(page.locator(".note-card")).toHaveCount(5);
   });
 
   test("vintage silicon: four photos, the source and the table; About links to it", async ({ page }) => {
@@ -676,8 +697,11 @@ test.describe("notes", () => {
     await expect(page.locator(".note__body tbody tr")).toHaveCount(3);
     // The table scrolls on its own if it is wider than the text.
     await expect(page.locator(".note__body .table-scroll > table")).toHaveCount(1);
-    await expect(page.locator(".pager__link")).toHaveCount(1);
+    await expect(page.locator(".pager__link")).toHaveCount(2);
+    await expect(page.locator(".pager__link--newer .pager__title")).toHaveText("Risk-first solution architecture");
     await expect(page.locator(".pager__link--older .pager__title")).toHaveText("A 6502 computer on two breadboards");
+    const blocks = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((t) => JSON.parse(t));
+    expect(blocks.find((b) => b["@type"] === "ImageGallery").associatedMedia).toHaveLength(4);
     await openPage(page, "/");
     await expect(page.locator('#about a[href="/notes/vintage-silicon/"]')).toHaveCount(1);
   });
@@ -879,7 +903,7 @@ test.describe("notes without JavaScript", () => {
 
   test("every note shows, the filter and script-only buttons stay hidden, and photos link to their files", async ({ page }) => {
     await page.goto("/notes/?topic=web");
-    await expect(page.locator(".note-card")).toHaveCount(3);
+    await expect(page.locator(".note-card")).toHaveCount(5);
     await expect(page.locator(".topics")).toBeHidden();
     await page.goto("/notes/vintage-silicon/");
     await expect(page.locator(".share__link:visible")).toHaveCount(7);
@@ -916,7 +940,7 @@ test.describe("urls, feed and structured data", () => {
     expect(xml).toContain("<name>Rahul Kar</name>");
     expect(xml).toContain('<category term="retro-computing" label="Retro computing"/>');
     const links = [...xml.matchAll(/<entry>[\s\S]*?<link href="([^"]+)"/g)].map((m) => m[1]);
-    expect(links.length).toBe(3);
+    expect(links.length).toBe(5);
     for (const href of links) expect(href.startsWith("https://www.rahulkar.com/notes/")).toBe(true);
     expect(xml).toContain("<id>https://www.rahulkar.com/scribbles/6502-on-two-breadboards</id>");
     expect(xml).toContain("<id>https://www.rahulkar.com/notes/vintage-silicon</id>");
@@ -926,10 +950,17 @@ test.describe("urls, feed and structured data", () => {
   test("the sitemap lists the new pages and none of the stubs", async ({ request }, testInfo) => {
     onlyDesktop(testInfo);
     const xml = await (await request.get("/sitemap.xml")).text();
-    for (const url of ["/notes/", "/notes/vintage-silicon/", "/notes/6502-on-two-breadboards/", "/how-i-work/"]) expect(xml).toContain(`https://www.rahulkar.com${url}<`);
+    for (const url of ["/notes/", "/notes/designing-reliable-ai-agent-loops/", "/notes/risk-first-solution-architecture/", "/notes/vintage-silicon/", "/notes/6502-on-two-breadboards/", "/how-i-work/"]) expect(xml).toContain(`https://www.rahulkar.com${url}<`);
     expect(xml).not.toContain("/scribbles/");
     expect(xml).not.toContain("404");
     expect(xml).not.toContain("the-bonsai");
+  });
+
+  test("llms.txt summarises the site for AI assistants", async ({ request }, testInfo) => {
+    onlyDesktop(testInfo);
+    const txt = await (await request.get("/llms.txt")).text();
+    expect(txt).toContain("# Rahul Kar");
+    expect(txt).toContain("https://www.rahulkar.com/how-i-work/");
   });
 
   test("the profile schema is on the home page only", async ({ page }, testInfo) => {
@@ -1074,8 +1105,8 @@ test.describe("colour, type and light", () => {
     await openPage(page, "/how-i-work/");
     await expect(page.locator('.playbook__stage[class*="hue--"]')).toHaveCount(4);
     await openPage(page, "/notes/");
-    await expect(page.locator('.note-card[class*="hue--"]')).toHaveCount(3);
-    await expect(page.locator('.topic[class*="hue--"]')).toHaveCount(4);
+    await expect(page.locator('.note-card[class*="hue--"]')).toHaveCount(5);
+    await expect(page.locator('.topic[class*="hue--"]')).toHaveCount(7);
     // A hue colours the square before a tag, and it is never the accent.
     const dot = await page.locator(".tag").first().evaluate((el) => getComputedStyle(el, "::before").backgroundColor);
     expect(dot).not.toBe("rgba(0, 0, 0, 0)");
@@ -1172,7 +1203,7 @@ test.describe("colour, type and light", () => {
     await page.goto("/notes/");
     await page.waitForSelector("html.is-ready");
     await expect(page.locator(".is-vt")).toHaveCount(0);
-    await page.locator(".note-card__link").nth(1).click();
+    await page.locator('.note-card__link[href="/notes/6502-on-two-breadboards/"]').click();
     await page.waitForURL("**/notes/6502-on-two-breadboards/");
     const names = await page.evaluate(() => [".note__art", ".note__head h1"].map((sel) => getComputedStyle(document.querySelector(sel)).viewTransitionName));
     expect(names).toEqual(["note-art", "note-title"]);

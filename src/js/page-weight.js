@@ -15,7 +15,7 @@ export function measure() {
   if (!nav) return null;
   var files = [nav].concat(performance.getEntriesByType("resource"));
   var bytes = files.reduce(function (sum, f) { return sum + (f.encodedBodySize || 0); }, 0);
-  return { bytes: bytes, requests: files.length, ms: Math.round(nav.loadEventStart || nav.domContentLoadedEventEnd) };
+  return { bytes: bytes, requests: files.length, ms: Math.max(0, Math.round(nav.loadEventStart || nav.domContentLoadedEventEnd || 0)) };
 }
 
 export function initPageWeight(doc) {

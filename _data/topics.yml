@@ -1,5 +1,8 @@
 # The hue of each note topic, by slug (one of the --hue-* tokens). A topic
 # that is not listed here stays in ink.
+agentic-ai: neptune
+architecture: earth
+delivery: saturn
 electronics: mars
 retro-computing: venus
 silicon: earth
