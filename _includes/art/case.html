@@ -1,0 +1,84 @@
+{%- assign drawing = include.study.diagram -%}
+{%- assign key = include.study.id -%}
+<div class="case-diagram" role="img" aria-label="{{ drawing.description | escape }}">
+  <svg viewBox="0 0 760 450" width="760" height="450" fill="none" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="{{ key }}-route">
+        <stop stop-color="{{ drawing.source_color }}"/>
+        <stop offset="1" stop-color="{{ drawing.destination_color }}"/>
+      </linearGradient>
+      <path id="{{ key }}-in" d="M-8 337 170 244M243 166 322 207Q332 212 343 206L380 187Q391 181 403 187L425 199V206"/>
+      <path id="{{ key }}-out" d="M435 211 505 174 552 199 688 128 771 171"/>
+    </defs>
+    <use href="#case-sky"/>
+    <g color="{{ drawing.source_color }}">
+      <path stroke="currentColor" opacity=".24" d="M-8 365 218 247 402 344 638 221 779 295"/>
+      <path stroke="currentColor" stroke-width="1.3" stroke-dasharray="4 6" opacity=".62" d="M-8 347 181 248M570 184 773 78"/>
+      <path stroke="currentColor" opacity=".4" d="M310 182 339 197 378 177Q390 171 403 177L435 194"/>
+      <use href="#{{ key }}-in" stroke="currentColor" stroke-width="4" opacity=".7" filter="url(#case-soft)"/>
+      <use href="#{{ key }}-in" stroke="currentColor" stroke-width="1.7"/>
+      <use href="#case-light" x="62" y="300"/>
+      {% case key %}
+      {% when "handoff" %}
+      <ellipse cx="216" cy="255" rx="165" ry="87" stroke="currentColor" opacity=".33" stroke-dasharray="3 5"/>
+      <ellipse cx="216" cy="255" rx="151" ry="78" stroke="currentColor" stroke-width="1.6" opacity=".4"/>
+      <path id="case-loop" d="M78 223A151 78 0 0 1 319 198M359 280A151 78 0 0 1 71 277" stroke="currentColor" stroke-width="1.5"/>
+      <use href="#case-loop" opacity=".7" filter="url(#case-soft)"/>
+      <path d="M83 216l-6 9 -5-11M256 323l-8 8 11 3" stroke="currentColor" stroke-width="1.7"/>
+      <use href="#case-light" x="120" y="315"/><use href="#case-light" x="322" y="199"/>
+      {% when "legacy" %}
+      <path d="M56 165l90 47v40M102 141l90 47v40M148 117l90 47v40" stroke="currentColor" stroke-width="1.25"/>
+      <use href="#case-light" x="56" y="165"/><use href="#case-light" x="102" y="141"/><use href="#case-light" x="148" y="117"/>
+      {% when "release" %}
+      <path d="M-20 309 125 233M-20 351 166 253M-20 398 174 296" stroke="currentColor" stroke-width="1.4"/>
+      <use href="#case-light" x="65" y="265"/><use href="#case-light" x="92" y="295"/><use href="#case-light" x="119" y="325"/>
+      {% endcase %}
+    </g>
+    <g color="{{ drawing.destination_color }}">
+      <path d="M-20 34 156 126 265 69 339 108 519 14M190 465 404 353 478 391 656 298 765 355" stroke="currentColor" opacity=".28"/>
+      <use href="#{{ key }}-out" stroke="currentColor" stroke-width="4.4" opacity=".7" filter="url(#case-soft)"/>
+      <use href="#{{ key }}-out" stroke="currentColor" stroke-width="1.9"/>
+      <path d="M601 193 702 140 765 173M637 211 711 172 788 212" stroke="currentColor" stroke-width="1.1" opacity=".55"/>
+      <use href="#case-light" x="685" y="130"/><use href="#case-light" x="710" y="172"/>
+    </g>
+
+    {% include art/case-stack.html at="218 198" id=key icon=drawing.source_icon color=drawing.source_color %}
+    {% include art/case-stack.html at="559 146" id=key icon=drawing.destination_icon color=drawing.destination_color %}
+
+    <g color="{{ drawing.source_color }}">
+      <path id="{{ key }}-left" stroke="currentColor" d="M276 267 310 285Q323 292 336 285L410 246" stroke-width="2.1"/>
+      <use href="#{{ key }}-left" opacity=".7" filter="url(#case-soft)"/>
+      <use href="#case-light" x="354" y="275"/>
+      <path d="M86 95h49l49 48" stroke="currentColor" opacity=".75"/>
+      <use href="#case-light" transform="translate(184 143) scale(.73)"/>
+      <text x="86" y="83" fill="currentColor">{{ drawing.source | escape }}</text>
+      <circle class="case-signal case-signal--in" r="4" fill="white"/>
+    </g>
+    <g color="{{ drawing.destination_color }}">
+      <path id="{{ key }}-right" stroke="currentColor" d="M447 236 486 256Q496 262 508 256L578 219" stroke-width="2.2"/>
+      <use href="#{{ key }}-right" opacity=".7" filter="url(#case-soft)"/>
+      <use href="#case-light" x="520" y="250"/>
+      <path d="M488 71h104l29 29v15" stroke="currentColor" opacity=".75"/>
+      <use href="#case-light" transform="translate(621 115) scale(.73)"/>
+      <text x="488" y="59" fill="currentColor">{{ drawing.destination | escape }}</text>
+      <circle class="case-signal case-signal--out" r="4" fill="white"/>
+    </g>
+    <g stroke="url(#{{ key }}-route)">
+      <path d="M387 225l38 -20 38 20v11l-38 20-38-20Z" fill="#12233b" stroke-width="1.3"/>
+      <path d="M387 225l38 -20 38 20-38 20Z" fill="#182b40" stroke-width="2"/>
+    </g>
+    <path d="M408 225l17 -9 17 9-17 9Z" fill="url(#{{ key }}-route)" filter="url(#case-soft)"/>
+    <path d="M413 225l12 -6 12 6-12 6Z" fill="#fff6ea"/>
+    {% assign tip = 270 %}
+    {% if key == "legacy" %}
+    <g stroke="{{ drawing.destination_color }}" fill="#10293a">
+      <ellipse cx="425" cy="261" rx="29" ry="12"/>
+      <path d="M396 261v19a29 12 0 0 0 58 0v-19a29 12 0 0 1-58 0ZM396 270a29 12 0 0 0 58 0"/>
+    </g>
+    {% assign tip = 302 %}
+    {% endif %}
+    <path d="M425 {{ tip }}V317l24 24h81" stroke="#e2e9f4" opacity=".75"/>
+    <use href="#case-light" color="#e2e9f4" transform="translate(425 {{ tip }}) scale(.73)"/>
+    <text x="438" y="367" fill="#e2e9f4">{{ drawing.gate | escape }}</text>
+  </svg>
+</div>

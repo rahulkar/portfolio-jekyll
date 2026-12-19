@@ -99,6 +99,12 @@ any change to a font, icon or image gets a new `-vN` name.
 
 ## Content
 
+- `_data/case_studies.yml` holds the three sample projects, outcomes, reader
+  text and diagram labels in homepage order. Keep each `id` stable so the
+  tab, panel and diagram stay connected. The sample notice in
+  `_includes/case-studies.html` appears beside the heading and in the reader.
+  Keep it visible while any projects or figures are illustrative.
+
 - `_data/capabilities.yml` holds the Background groups on the home page, in
   career order; they are drawn as a career scale, and the last one is marked
   "Now". It also feeds `knowsAbout` in the home page's JSON-LD.
@@ -112,8 +118,8 @@ any change to a font, icon or image gets a new `-vN` name.
   page beside the title from 1024px, and on its share card) and the 404 page. They draw with classes from
   `src/styles/_art.scss` (`art__key`, `art__guide`, `art__fill`, ...), never
   colours or `style`, so they follow the theme and the CSP, and they stay
-  `aria-hidden`; print leaves them out. A note's `icon:` shows on its row in
-  the home page's Notes list and in the command menu. Plain lines carry
+  `aria-hidden`; print leaves them out. The command menu uses each note’s `icon:`.
+  Latest notes uses the same illustrations as the full Notes index. Plain lines carry
   `pathLength="1"` so the drawing can plot itself (see "Colour, light and
   motion"); dashed parts and ink-filled dots do not, and fade in instead.
 - `_data/fluent.yml` sets the six words of the About lead as icons. They are
@@ -160,8 +166,9 @@ first card widens when the count would leave a row short (quantity queries in
 container query). The topic filter above them, with a count per topic, needs
 `notes.js`, so it starts hidden: a topic link narrows the grid in place and
 keeps the choice in the address (`/notes/?topic=web`), so Back undoes it and a
-topic link on a note lands on the filtered list. Without the script every note
-shows.
+topic link on a note lands on the filtered list. On narrow screens the topic
+list scrolls horizontally. Selecting a tag on a card returns focus to the
+matching filter. Without the script every note shows.
 
 A note (`_layouts/note.html`) opens with its facts (author, published, updated,
 reading time at 220 words a minute, topics), then the drawing, a numbered
@@ -194,7 +201,7 @@ lists its topics as categories.
 
 The hero's 24-hour scale is `_includes/datum.html`, `src/styles/_datum.scss` and
 `src/js/clock.js`. IST is UTC + 330 minutes (India has no daylight saving). The
-script places the red tick by writing the `--now` custom property through the
+script places the current-time tick by writing the `--now` custom property through the
 CSSOM, which `style-src 'self'` allows and the CSP lint checks for; the tick
 jumps once a minute. Apart from it, only the two orbits move by themselves
 (see "Colour, light and motion"). Without
@@ -229,9 +236,9 @@ measures it for the readout in the corner. Esc hides it.
 
 Pages change with a cross-document view transition (`@view-transition` in
 `_modes.scss`): the header holds still, the page cross-fades and settles 8px.
-A note and its card on `/notes/` (or its row on the home page) share the names
+A note and its card on `/notes/` or the home page share the names
 `note-art` and `note-title`, so the drawing and the title travel between their
-two places; `assets/js/theme.js` puts `is-vt` on the one card or row that
+two places; `assets/js/theme.js` puts `is-vt` on the one card that
 matches, on `pageswap` on the way out and on `pagereveal` on the way back
 (`<link rel="expect">` in the head holds the first frame until the list is
 parsed). The red mark under the current nav item is `nav-mark` and travels to
@@ -249,17 +256,16 @@ without cross-document transitions just load the page.
   `var(--hue, var(--ink))`. The class comes from data: `hue:` in
   `_data/fluent.yml`, `capabilities.yml` and `playbook.yml`, and a topic's hue
   from `_data/topics.yml` (a note takes its first topic's). Higher contrast
-  turns every hue back to ink. Red is not a hue: it still only means "now".
+  turns the six hues back to ink. The mark, primary hero action and clock
+  use `--flare` for contrast against the dark background.
 - **Type.** Instrument Serif sets the About line (italic), note titles and the
   large numerals. `em` and `i` stay upright; the serif is applied by the
   component rules, never by markup. Notes pages preload the roman, where a
   title is the first thing painted; the home page does not.
 - **Surfaces.** Dark surfaces carry film grain (`--grain`, an inline SVG data
-  URL in the dark tokens). The sticky header is frosted
-  (`backdrop-filter`, 85% solid). On the home page from 1024px the header sits
-  over the dark stage and wears the dark tokens until the stage has scrolled
-  away (`src/js/stage-header.js` sets `is-past-stage`); the stage fades into
-  the page in a strip of its own below the datum.
+  URL in the dark tokens). The home page header shares the dark hero palette
+  at all widths. Once the hero scrolls away, `src/js/stage-header.js` sets
+  `is-past-stage` so the sticky header follows the selected theme.
 - **What moves by itself.** The hero's orbit (slowly; full speed under the
   pointer; it tilts and moves in as the page scrolls it away; paused off
   screen and in a background tab) and the footer's small orbit (CSS, running
@@ -267,15 +273,15 @@ without cross-document transitions just load the page.
   scroll. Reduced motion stops all of it.
 - **Pausing it.** Motion that starts by itself needs a way to stop it (WCAG
   2.2.2), so `src/js/motion.js` gives the orbits one: the Pause orbit button
-  on the hero from 1024px (`_includes/motion-toggle.html`; below that the
-  orbit is a band under the hero and the button is left out), the footer's
-  orbit itself (the same button laid over it) and "Pause the orbit" in the
-  command menu. The
+  on the hero at every width (`_includes/motion-toggle.html`), the footer's
+  orbit itself and "Pause the orbit" in the command menu. The
   choice is `localStorage.orbit = "paused"`; `assets/js/theme.js` applies it
   before first paint as `motion-paused` on `<html>`, the stylesheet pauses the
   footer's orbit from that class, and `orbit.js` hears a `motionchange` event
   on the document. Under reduced motion the controls and the command are not
-  there, since nothing runs.
+  there, since nothing runs. Planet labels still work on the static frame.
+  The button and the command menu share the `orbitinspect` event. Below
+  640px the canvas shows names only to keep the labels legible.
 - **Pointer.** `src/js/pointer.js` writes `--tx`/`--ty` on `[data-magnet]` (the Email me button leans).
   `src/js/glyphs.js` writes `--lift` (0 to 1) on the hero name's letters near
   the pointer, one span per letter in `index.html`; the stylesheet turns it

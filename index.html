@@ -1,30 +1,53 @@
 ---
 layout: default
-last_modified_at: 2026-11-28
+last_modified_at: 2026-12-19
 ---
 <div class="orbit-stage" data-orbital-hero="wide">
 <section class="hero wrap grid" aria-labelledby="hero-name">
+  <p class="hero__title">Enterprise Solution Architect <span>&amp; Technology Lead</span></p>
   {%- comment -%} The name a glyph at a time (src/js/glyphs.js): screen readers get the whole name once, the letters are hidden from them. {%- endcomment -%}
   {%- assign letters = "Rahul Kar" | split: "" %}
   <h1 class="hero__name display" id="hero-name"><span class="sr-only">Rahul Kar</span><span class="glyphs" aria-hidden="true" data-glyphs>{% for c in letters %}{% if c == " " %}{{ " " }}{% else %}<span class="glyph">{{ c }}</span>{% endif %}{% endfor %}</span></h1>
   <div class="hero__intro">
-    <p class="hero__role">Enterprise Solution Architect &amp; Technology Lead &middot; 11+ years in IT</p>
-    <dl class="hero__facts">
-      <div><dt>Now</dt><dd>Generative AI, AI agents and AI loops</dd></div>
-      <div><dt>Before</dt><dd>Test automation, CI/CD, DevOps and cloud</dd></div>
-    </dl>
+    <p class="hero__role">I’ve spent 11+ years building software, from test automation and cloud platforms to AI agents that know when to stop.</p>
     <div class="hero__cta">
       {% include book-cta.html %}
       <a class="link-arrow" href="{{ "/how-i-work/" | relative_url }}"><span>How I work</span>{% include icon.html name="arrow" %}</a>
     </div>
   </div>
+  <div class="orbit-band" data-orbital-hero="narrow">
+    <noscript>{% include orbit-mini.html %}</noscript>
+    <div class="orbit-stage__controls">
+      <button class="orbit-inspect-btn" type="button" aria-pressed="false" data-orbit-labels hidden>
+        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+          <circle cx="10" cy="10" r="6.5"/>
+          <path d="M10 0v6m0 8v6M0 10h6m8 0h6"/>
+        </svg>
+        Planet labels
+      </button>
+      {% include motion-toggle.html %}
+    </div>
+  </div>
   {% include datum.html %}
   <p class="print-only">{{ site.email }} &middot; github.com/{{ site.github_username }} &middot; {{ site.linkedin_url }} &middot; Based in Kolkata, India</p>
 </section>
-<div class="wrap orbit-stage__controls">{% include motion-toggle.html %}</div>
 </div>
-<div class="orbit-band" data-orbital-hero="narrow"><p class="orbit-band__caption" aria-hidden="true">Solar apex &middot; J2000</p></div>
 <script defer src="{{ "/assets/js/orbit.js" | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+
+{% include case-studies.html %}
+
+<section class="latest wrap" id="notes" aria-labelledby="notes-title">
+  <div class="latest__head">
+    <h2 id="notes-title">Latest notes</h2>
+    <a class="link-arrow" href="{{ "/notes/" | relative_url }}"><span>All notes</span>{% include icon.html name="arrow" %}</a>
+  </div>
+  {% assign notes = site.notes | sort: "date" | reverse %}
+  <ul class="note-grid" role="list">
+    {%- for note in notes limit: 3 %}
+    {% include note-card.html note=note level="h3" %}
+    {%- endfor %}
+  </ul>
+</section>
 
 <section class="section wrap grid" id="background" aria-labelledby="background-title">
   <div class="section__head">
@@ -54,23 +77,9 @@ last_modified_at: 2026-11-28
       <li class="hue--{{ word.hue }}">{% include icon.html name=word.icon class="icon--lg" %}<span>{{ word.label }}</span></li>
       {%- endfor %}
     </ul>
-    <p>Most of my free time goes into retro computing. The machine in the photo is a homebrew 8-bit computer on two breadboards, built around the W65C02S, the CMOS version of the 6502 that Western Design Center still makes. An AT28C256 EEPROM holds the program, an HM62256 is the RAM, a W65C22 drives the LCD and a 74HC00 does the glue logic. Every connection is a jumper wire.</p>
-    <p>The 6502 came out in 1975 at $25, when competing CPUs cost several times that, and a 6502 or a close variant ran the Apple II, the Commodore 64, the Atari 2600 and the NES. I like it because it is small: three main registers, 56 instructions in the original chip and a 64 KB address space. On a breadboard each of the 16 address lines and 8 data lines is a wire you can probe. The W65C02S is also a static design, so with a slower clock source it can run at a few steps a second, or stop, without losing its place.</p>
-    <p>I also collect vintage chips, among them a logic chip of the kind used in the Apollo Guidance Computer, an Intel 4004 from 1971 and a 60 MHz Pentium from 1993. <a href="{{ "/notes/vintage-silicon/" | relative_url }}">Photos of the collection</a></p>
-    <p>Other things I spend time on: DIY builds, bonsai and biotech. <a href="{{ "/notes/6502-on-two-breadboards/" | relative_url }}">More about the 6502 build</a></p>
+    <p>Most of my free time goes into retro computing. I built the 8-bit computer in the photo around a W65C02S, the CMOS version of the 6502. Every connection is a jumper wire, so I can trace a signal by eye or with a probe. <a href="{{ "/notes/6502-on-two-breadboards/" | relative_url }}">Explore the 6502 build</a></p>
+    <p>I also collect vintage chips, from the kind of logic chip used in the Apollo Guidance Computer to an Intel 4004 from 1971 and a 60 MHz Pentium from 1993. <a href="{{ "/notes/vintage-silicon/" | relative_url }}">See the collection</a></p>
+    <p>Away from the workbench, I spend time on DIY projects, bonsai and biotech.</p>
   </div>
   {% include figure-6502.html sizes="(min-width: 64em) 420px, 100vw" %}
-</section>
-
-<section class="section wrap grid" id="notes" aria-labelledby="notes-title">
-  <div class="section__head">
-    <h2 id="notes-title">Notes</h2>
-  </div>
-  {% assign notes = site.notes | sort: "date" | reverse %}
-  <ul class="rows" role="list">
-    {%- for note in notes limit: 3 %}
-    {% include note-row.html note=note level="h3" %}
-    {%- endfor %}
-  </ul>
-  <p class="section__coda"><a class="link-arrow" href="{{ "/notes/" | relative_url }}"><span>All notes</span>{% include icon.html name="arrow" %}</a></p>
 </section>

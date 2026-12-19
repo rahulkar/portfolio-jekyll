@@ -52,10 +52,10 @@ for (const path of PAGES) {
         expect(errors).toEqual([]);
         expect(await page.evaluate(() => window.__csp)).toEqual([]);
         expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
-        // The command menu is on every page and notes with photos add the photo
-        // viewer; no other dialog, and all start closed.
+        // Only home has the case reader. Notes with photos add a photo viewer.
         await expect(page.locator("dialog#cmdk")).toHaveCount(1);
-        await expect(page.locator("dialog:not(#cmdk):not(.lightbox)")).toHaveCount(0);
+        await expect(page.locator("dialog.case-dialog")).toHaveCount(path === "/" ? 1 : 0);
+        await expect(page.locator("dialog:not(#cmdk):not(.lightbox):not(.case-dialog)")).toHaveCount(0);
         await expect(page.locator("dialog[open]")).toHaveCount(0);
         // Style attributes hold only the numbers the scripts write: the datum's
         // --now and --probe, and the pointer effects' coordinates and lift.
@@ -110,6 +110,20 @@ test.describe("datum for a visitor in London", () => {
     await expect(page.locator(".datum__local")).toContainText("Your time now");
   });
 
+  test("a tap keeps the selected Kolkata time until reset", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name === "desktop", "touch screens only");
+    await openPage(page, "/");
+    const slider = page.getByRole("slider");
+    await slider.scrollIntoViewIfNeeded();
+    const rect = await slider.boundingBox();
+    await page.touchscreen.tap(rect.x + rect.width * 0.25, rect.y + 18);
+    await expect(slider).toHaveAttribute("aria-valuenow", "360");
+    await expect(page.locator(".datum__reading")).toContainText("06:00 in Kolkata");
+    await page.getByRole("button", { name: "Reset to now" }).tap();
+    await expect(page.locator(".datum__reading")).toBeHidden();
+    await expect(page.locator(".datum__local")).toBeVisible();
+  });
+
   test("the scale converts a Kolkata time to the visitor's, by keyboard and pointer", async ({ page }, testInfo) => {
     onlyDesktop(testInfo);
     await openPage(page, "/");
@@ -159,13 +173,24 @@ test.describe("datum for a visitor in Kolkata", () => {
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 
+  test("all case studies can be read inline", async ({ page }) => {
+    await page.goto("/#cases");
+    await expect(page.locator(".cases__tabs")).toBeHidden();
+    await expect(page.locator(".case-panel:visible")).toHaveCount(3);
+    for (const story of await page.locator(".case-panel details").all()) {
+      await story.locator("summary").click();
+      await expect(story.getByText("How the result was measured")).toBeVisible();
+    }
+  });
+
   test("the datum's scale renders and the live parts stay hidden", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator(".datum__label")).toBeVisible();
     await expect(page.locator(".datum__ticks")).toBeVisible();
-    for (const sel of [".datum__tick", ".datum__now", ".datum__local", "#theme-btn", "#cmdk-btn", ".copy", ".colophon__weight", ".lcd", ".orbit-stage .motion-toggle", ".colophon .motion-toggle"]) {
+    for (const sel of [".datum__tick", ".datum__now", ".datum__local", "#theme-btn", "#cmdk-btn", ".copy", ".colophon__weight", ".lcd", "[data-orbit-labels]", ".orbit-stage .motion-toggle", ".colophon .motion-toggle"]) {
       await expect(page.locator(sel)).toBeHidden();
     }
+    await expect(page.locator(".orbit-band .orbit-mini")).toBeVisible();
     // Controls that only work with the script are not there at all.
     await expect(page.locator(".datum__track")).toHaveCount(0);
     // The parts key and its callouts are plain markup and CSS.
@@ -183,17 +208,19 @@ test.describe("home page", () => {
     await expect(page.locator("h1 [data-glyphs]")).toHaveText("Rahul Kar");
     await expect(page.locator("h1 .glyph")).toHaveCount(8);
     if (testInfo.project.name === "desktop") {
-      const size = await page.locator("h1").evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
-      expect(Math.abs(size - 176)).toBeLessThan(0.5);
+      const name = await page.locator("h1 .glyphs").boundingBox();
+      const intro = await page.locator(".hero__intro").boundingBox();
+      expect(name.width).toBeGreaterThan(intro.width * 0.7);
+      expect(name.width).toBeLessThan(intro.width);
     }
     await expect(page.locator(".hero__role")).toContainText("11+ years");
-    await expect(page.locator(".hero__facts dt")).toHaveText(["Now", "Before"]);
+    await expect(page.locator(".hero__title")).toHaveText("Enterprise Solution Architect & Technology Lead");
     await expect(page.locator(".hero .book .button")).toHaveAttribute("href", /^mailto:kar\.rahul@pm\.me/);
   });
 
   test("sections and background", async ({ page }) => {
     await openPage(page, "/");
-    expect(await page.locator("main section[id]").evaluateAll((els) => els.map((el) => el.id))).toEqual(["background", "about", "notes"]);
+    expect(await page.locator("main section[id]").evaluateAll((els) => els.map((el) => el.id))).toEqual(["cases", "notes", "background", "about"]);
     await expect(page.locator("#background h3")).toHaveText(["Quality engineering and automation", "DevOps and cloud", "Architecture and delivery", "Agentic AI"]);
     await expect(page.locator("#background img")).toHaveCount(0);
     // A career scale: four stages in order, the last one marked now.
@@ -230,8 +257,9 @@ test.describe("home page", () => {
     expect(a.height).toBeGreaterThanOrEqual(img.height - 0.5);
     await expect(page.locator("#contact")).toContainText("Kolkata");
 
-    await expect(page.locator("#notes .row")).toHaveCount(3);
-    expect(await page.locator("#notes .row__link").first().evaluate((el) => getComputedStyle(el).textDecorationLine)).toBe("underline");
+    await expect(page.locator("#notes .note-card")).toHaveCount(3);
+    await expect(page.locator("#notes h3 .note-card__link").first()).toHaveAttribute("href", "/notes/designing-reliable-ai-agent-loops/");
+    await expect(page.getByRole("link", { name: "All notes" }).first()).toHaveAttribute("href", "/notes/");
 
     // Contact sits in the footer, which every page carries.
     await expect(page.locator("footer #contact .email__address")).toHaveText("kar.rahul@pm.me");
@@ -271,7 +299,7 @@ test.describe("home page", () => {
   test("touch targets are at least 44px", async ({ page }, testInfo) => {
     test.skip(testInfo.project.name === "desktop", "phone sizes only");
     await openPage(page, "/");
-    const sels = [".site-header__name", ".site-nav a", "#cmdk-btn", "#theme-btn", ".button", ".link-arrow", ".copy", ".links a", ".section__coda > a"];
+    const sels = [".site-header__name", ".site-nav a", "#cmdk-btn", "#theme-btn", ".button", ".link-arrow", ".copy", ".links a", ".latest__head a", "[data-orbit-labels]", ".cases__tabs button", ".case-read:visible"];
     for (const sel of sels) {
       for (const el of await page.locator(sel).all()) {
         const box = await el.boundingBox();
@@ -297,6 +325,79 @@ test.describe("home page", () => {
       }
       expect(Math.abs(ys[0] - ys[1]), `orbit band at ${viewport.width}px`).toBeLessThanOrEqual(1);
     }
+  });
+});
+
+test.describe("case studies", () => {
+  test("the nav and all three projects fit at 320px", async ({ page }, testInfo) => {
+    onlyDesktop(testInfo);
+    await page.setViewportSize({ width: 320, height: 640 });
+    await openPage(page, "/");
+    const links = page.locator(".site-nav a");
+    expect(await links.evaluateAll((els) => new Set(els.map((el) => el.offsetTop)).size)).toBe(1);
+    for (const tab of await page.getByRole("tab").all()) {
+      await tab.click();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    }
+  });
+
+  test("navigation, selection and reading each story", async ({ page }) => {
+    const errors = await openPage(page, "/notes/");
+    await page.getByRole("link", { name: "Case studies" }).click();
+    await expect(page).toHaveURL(/\/#cases$/);
+    await expect(page.locator("#cases-title")).toBeInViewport();
+    await expect(page.locator("#cases .cases__sample")).toHaveText("Sample projects & metrics");
+    const reader = page.locator("dialog.case-dialog");
+    for (const [slug, result] of [["handoff", "3 min"], ["legacy", "0.38 s"], ["release", "16 min"]]) {
+      const tab = page.locator("#tab-" + slug);
+      await tab.click();
+      await expect(tab).toHaveAttribute("aria-selected", "true");
+      const panel = page.getByRole("tabpanel");
+      await expect(panel).toHaveCount(1);
+      await expect(panel).toHaveId("case-" + slug);
+      await expect(panel.locator(".case-result strong")).toHaveText(result);
+      const title = await panel.locator("h3").textContent();
+      const read = panel.getByRole("button", { name: "Read case study" });
+      await read.click();
+      await expect(reader).toHaveAccessibleName(title);
+      await expect(reader.locator(".cases__sample")).toBeVisible();
+      await expect(reader.locator(".case-result strong")).toHaveText(result);
+      await expect(reader.getByText("How the result was measured")).toBeVisible();
+      if (slug === "legacy") await page.keyboard.press("Escape");
+      else await reader.getByRole("button", { name: "Close case study" }).click();
+      await expect(reader).toBeHidden();
+      await expect(read).toBeFocused();
+    }
+    expect(errors).toEqual([]);
+    expect(await page.evaluate(() => window.__csp)).toEqual([]);
+  });
+
+  test("the command menu and keyboard reach the reader", async ({ page }, testInfo) => {
+    onlyDesktop(testInfo);
+    await openPage(page, "/");
+    await page.keyboard.press("Control+K");
+    await page.getByRole("combobox").fill("case studies");
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/\/#cases$/);
+    await expect(page.locator("[data-cases-link]")).toHaveAttribute("aria-current", "location");
+    await page.locator("#tab-handoff").focus();
+    for (const [key, id] of [["ArrowLeft", "release"], ["ArrowRight", "handoff"], ["End", "release"], ["Home", "handoff"], ["ArrowRight", "legacy"]]) {
+      await page.keyboard.press(key);
+      await expect(page.locator("#tab-" + id)).toBeFocused();
+      await expect(page.getByRole("tabpanel")).toHaveId("case-" + id);
+    }
+    await page.keyboard.press("Tab");
+    await expect(page.locator("#case-legacy .case-read")).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("button", { name: "Close case study" })).toBeFocused();
+    const results = await new AxeBuilder({ page }).analyze();
+    expect(results.violations.filter((v) => ["serious", "critical"].includes(v.impact))).toEqual([]);
+    await page.mouse.click(5, 5);
+    await expect(page.locator(".case-dialog")).toBeHidden();
+    await page.locator("#case-legacy .case-read").click();
+    await page.keyboard.press("Control+K");
+    await expect(page.locator(".case-dialog")).toBeHidden();
+    await expect(page.getByRole("combobox")).toBeFocused();
   });
 });
 
@@ -398,10 +499,12 @@ test.describe("command menu", () => {
     expect(await page.getByRole("option").count()).toBeGreaterThanOrEqual(17);
     expect(await active(page)).toMatch(/^Home/);
     await input(page).fill("6502");
-    await expect(page.getByRole("option", { includeHidden: false })).toHaveText([/A 6502 computer on two breadboards/, /About/]);
+    await expect(page.getByRole("option", { includeHidden: false })).toHaveText([/A 6502 computer on two breadboards/, /About/, /Write to the 6502 LCD/]);
     await expect(page.locator(".cmdk__item mark").first()).toHaveText("6502");
     await page.keyboard.press("ArrowDown");
     expect(await active(page)).toMatch(/^About/);
+    await page.keyboard.press("ArrowDown");
+    expect(await active(page)).toMatch(/^Write to the 6502 LCD/);
     await page.keyboard.press("ArrowDown");
     expect(await active(page)).toMatch(/^A 6502 computer/);
     await page.keyboard.press("Enter");
@@ -567,7 +670,7 @@ test.describe("approach page", () => {
   test("prints as a one-page brief", async ({ page }, testInfo) => {
     await openPage(page, "/how-i-work/");
     await page.emulateMedia({ media: "print" });
-    for (const sel of [".site-header", ".colophon", ".book", ".approach__cta", ".skip-link"]) await expect(page.locator(sel)).toBeHidden();
+    for (const sel of [".site-header", ".colophon", ".book", ".approach__cta", ".skip-link"]) await expect(page.locator(sel + ":visible")).toHaveCount(0);
     await expect(page.locator(".print-only")).toBeVisible();
     expect(await page.locator("h1").evaluate((el) => parseFloat(getComputedStyle(el).fontSize))).toBeLessThanOrEqual(30);
     expect(await page.locator(".playbook__stage p").first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize))).toBeLessThanOrEqual(17);
@@ -580,7 +683,7 @@ test.describe("approach page", () => {
   test("printed links spell out their address", async ({ page }) => {
     await openPage(page, "/");
     await page.emulateMedia({ media: "print" });
-    const content = await page.locator(".row__link").first().evaluate((el) => getComputedStyle(el, "::after").content);
+    const content = await page.locator(".note-card__link").first().evaluate((el) => getComputedStyle(el, "::after").content);
     // Chrome either resolves attr(href) or serialises the tokens separately.
     expect(content).toMatch(/rahulkar\.com(\/notes\/|"\s+attr\(href\))/);
   });
@@ -602,7 +705,7 @@ test.describe("icons and drawings", () => {
     await expect(page.locator(".playbook__out > li > svg.icon")).toHaveCount(11);
   });
 
-  test("notes and the 404 carry their drawings; Background, notes and profiles their icons", async ({ page }) => {
+  test("notes and the 404 carry their drawings; Background and profiles their icons", async ({ page }) => {
     for (const [path, art] of [["/notes/vintage-silicon/", "silicon"], ["/notes/6502-on-two-breadboards/", "breadboard"], ["/notes/how-this-site-is-built/", "site"], ["/404.html", "open-circuit"]]) {
       await openPage(page, path);
       await expect(page.locator(`svg.art--${art}`), path).toHaveCount(1);
@@ -610,7 +713,7 @@ test.describe("icons and drawings", () => {
     await openPage(page, "/");
     await expect(page.locator(".career__stage > h3 > svg.icon")).toHaveCount(4);
     await expect(page.locator(".fluent > li > svg.icon")).toHaveCount(6);
-    await expect(page.locator(".rows .row__title > svg.icon")).toHaveCount(3);
+    await expect(page.locator("#notes .note-card__art > svg.art")).toHaveCount(3);
     await expect(page.locator(".links svg.icon--md")).toHaveCount(4);
   });
 });
@@ -672,12 +775,36 @@ test.describe("notes", () => {
     await expect(page.locator(".note-card")).toHaveCount(5);
   });
 
+  test("a malformed topic falls back to All and filtering from a card restores focus", async ({ page }) => {
+    const errors = await openPage(page, "/notes/?topic=%");
+    await expect(page.locator(".topic[aria-current]")).toHaveAttribute("data-topic", "");
+    await expect(page.locator(".note-card")).toHaveCount(5);
+    expect(errors).toEqual([]);
+    await page.locator('.note-card .tag[href$="topic=web"]').focus();
+    await page.keyboard.press("Enter");
+    const selected = page.locator('.topic[data-topic="web"]');
+    await expect(selected).toBeFocused();
+    await expect(selected).toBeInViewport({ ratio: 1 });
+    await expect(page.locator(".note-card")).toHaveCount(1);
+  });
+
+  test("the active topic stays in view as the filter changes width", async ({ page }, testInfo) => {
+    onlyDesktop(testInfo);
+    await openPage(page, "/notes/?topic=web");
+    for (const width of [390, 768, 1024, 360]) {
+      await page.setViewportSize({ width, height: 900 });
+      await expect(page.locator(".topic[aria-current]")).toBeInViewport({ ratio: 1 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    }
+  });
+
   test("a topic link on a note lands on the filtered list; an unknown topic shows every note", async ({ page }) => {
     await openPage(page, "/notes/how-this-site-is-built/");
     await page.locator(".note__facts a.tag").click();
     await expect(page).toHaveURL(/\/notes\/\?topic=web$/);
     await page.waitForSelector("html.is-ready");
     await expect(page.locator(".note-card__title")).toHaveText(["How this site is built"]);
+    await expect(page.locator(".topic[aria-current]")).toBeInViewport({ ratio: 1 });
     await openPage(page, "/notes/?topic=nothing-here");
     await expect(page.locator(".note-card")).toHaveCount(5);
   });
@@ -1020,7 +1147,7 @@ test.describe("home hero orbit", () => {
     await page.waitForTimeout(800);
     expect(await frame(page)).not.toBe(first);
     // Out of view the loop stops, so the last frame holds.
-    await page.locator("#notes").scrollIntoViewIfNeeded();
+    await page.locator("#about").scrollIntoViewIfNeeded();
     await page.waitForTimeout(800);
     const held = await frame(page);
     await page.waitForTimeout(600);
@@ -1062,21 +1189,21 @@ test.describe("home hero orbit", () => {
     await expect(page.locator("#hero-name")).toHaveAccessibleName("Rahul Kar");
   });
 
-  test("below 1024px the orbit band sits between the hero and Background", async ({ page }, testInfo) => {
+  test("below 1024px the orbit follows the actions and precedes the time converter", async ({ page }, testInfo) => {
     test.skip(testInfo.project.name === "desktop", "phone and tablet widths only");
     await openPage(page, "/");
     const band = await page.locator('[data-orbital-hero="narrow"]').boundingBox();
     const datum = await page.locator(".hero .datum").boundingBox();
-    const background = await page.locator("#background").boundingBox();
-    expect(band.y).toBeGreaterThanOrEqual(datum.y + datum.height);
-    expect(band.y + band.height).toBeLessThanOrEqual(background.y);
+    const actions = await page.locator(".hero__cta").boundingBox();
+    expect(band.y).toBeGreaterThanOrEqual(actions.y + actions.height);
+    expect(band.y + band.height).toBeLessThanOrEqual(datum.y);
   });
 
   test("the copy and datum stay above the orbit", async ({ page }, testInfo) => {
     onlyDesktop(testInfo);
     await openPage(page, "/");
     const covered = await page.evaluate(() =>
-      [".hero__name", ".hero__role", ".datum", ".hero__facts"].filter((sel) => {
+      [".hero__name", ".hero__role", ".datum", ".hero__title"].filter((sel) => {
         const r = document.querySelector(sel).getBoundingClientRect();
         const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
         return !(hit && hit.closest(sel));
@@ -1101,7 +1228,7 @@ test.describe("colour, type and light", () => {
     await openPage(page, "/");
     await expect(page.locator('.career__stage[class*="hue--"]')).toHaveCount(4);
     await expect(page.locator('.fluent > li[class*="hue--"]')).toHaveCount(6);
-    await expect(page.locator('#notes .row[class*="hue--"]')).toHaveCount(3);
+    await expect(page.locator('#notes .note-card[class*="hue--"]')).toHaveCount(3);
     await openPage(page, "/how-i-work/");
     await expect(page.locator('.playbook__stage[class*="hue--"]')).toHaveCount(4);
     await openPage(page, "/notes/");
@@ -1118,7 +1245,7 @@ test.describe("colour, type and light", () => {
     await openPage(page, "/", "light");
     const ink = () => page.locator(".site-header__name").evaluate((el) => getComputedStyle(el).color);
     expect(await ink()).toBe(INK.dark);
-    await page.locator("#notes").scrollIntoViewIfNeeded();
+    await page.locator("#about").scrollIntoViewIfNeeded();
     await expect(page.locator("html")).toHaveClass(/is-past-stage/);
     await expect.poll(ink).toBe(INK.light);
     await page.evaluate(() => window.scrollTo(0, 0));
@@ -1304,13 +1431,16 @@ test.describe("pausing the orbit", () => {
     await page.evaluate(() => localStorage.removeItem("orbit"));
   });
 
-  test("below 1024px the hero has no button; the footer's orbit pauses the band", async ({ page }, testInfo) => {
+  test("below 1024px the band and footer controls stay in sync", async ({ page }, testInfo) => {
     test.skip(testInfo.project.name === "desktop", "phone and tablet widths only");
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("/");
     await page.waitForSelector("html.is-ready");
-    await expect(page.locator(".orbit-stage .motion-toggle")).toBeHidden();
-    await expect(page.locator(".orbit-stage__controls")).toBeHidden();
+    const band = page.locator(".orbit-band .motion-toggle");
+    await expect(band).toBeVisible();
+    await band.click();
+    await expect(page.locator(".colophon .motion-toggle")).toHaveAccessibleName("Play orbit");
+    await band.click();
     const over = page.locator(".colophon .motion-toggle");
     await over.scrollIntoViewIfNeeded();
     await expect(over).toHaveAccessibleName("Pause orbit");
@@ -1318,6 +1448,20 @@ test.describe("pausing the orbit", () => {
     await expect(page.locator("html")).toHaveClass(/motion-paused/);
     await over.click();
     await expect(page.locator("html")).not.toHaveClass(/motion-paused/);
+  });
+
+  test("planet labels work even on a still frame and match the command menu", async ({ page }) => {
+    await openPage(page, "/");
+    const toggle = page.getByRole("button", { name: "Planet labels" });
+    const before = await frame(page);
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-pressed", "true");
+    expect(await frame(page)).not.toBe(before);
+    await page.locator("#cmdk-btn").click();
+    await page.locator("#cmdk-input").fill("telemetry");
+    await page.keyboard.press("Enter");
+    await expect(toggle).toHaveAttribute("aria-pressed", "false");
+    await expect(page.locator("html")).not.toHaveClass(/orbit-inspect/);
   });
 
   test("the command menu pauses and plays it too", async ({ page }, testInfo) => {

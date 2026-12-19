@@ -1,5 +1,6 @@
-{%- comment -%} A note on the /notes/ index: its drawing, date and reading time, title, summary and topics. The title link covers the card; the topic links sit above it. data-topics holds the topic slugs for the filter (notes.js). {%- endcomment -%}
+{%- comment -%} A note on the home page or the /notes/ index: its drawing, date and reading time, title, summary and topics. The title link covers the card; the topic links sit above it. data-topics holds the topic slugs for the filter (notes.js). {%- endcomment -%}
 {%- assign note = include.note -%}
+{%- assign level = include.level | default: "h2" -%}
 {%- capture minutes %}{% include reading-time.html content=note.content %}{% endcapture -%}
 {%- assign first = note.topics | first | slugify -%}
 {%- assign hue = site.data.topics[first] -%}
@@ -10,10 +11,9 @@
     {%- endif %}
     <div class="note-card__text">
       <p class="note-card__meta"><time datetime="{{ note.date | date: '%Y-%m-%d' }}">{{ note.date | date: "%-d %b %Y" }}</time><span aria-hidden="true">&ensp;&middot;&ensp;</span><span>{{ minutes }} min read</span></p>
-      <h2 class="note-card__title"><a class="note-card__link" href="{{ note.url | relative_url }}">{{ note.title }}</a></h2>
+      <{{ level }} class="note-card__title"><a class="note-card__link" href="{{ note.url | relative_url }}">{{ note.title }}</a></{{ level }}>
       <p class="note-card__summary">{{ note.description }}</p>
-      <p class="note-card__more" aria-hidden="true"><span>Read note</span>{% include icon.html name="arrow" %}</p>
-      {%- if note.topics %}
+      {%- if note.topics and page.url != "/" %}
       <ul class="tags" role="list" aria-label="Topics">
         {%- for t in note.topics %}
         {%- assign slug = t | slugify %}

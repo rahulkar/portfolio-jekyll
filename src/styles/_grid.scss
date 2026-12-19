@@ -37,24 +37,3 @@
   gap: var(--s-2);
   align-content: start;
 }
-
-.section__intro {
-  max-width: 44ch;
-  font-size: var(--fs-small);
-  line-height: 1.45;
-  color: var(--ink-2);
-}
-
-.section__coda {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 var(--s-5);
-  color: var(--ink-2);
-
-  > a:not(.link-arrow) {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-  }
-}

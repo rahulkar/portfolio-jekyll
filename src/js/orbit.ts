@@ -5,16 +5,14 @@ import { mountOrbitalHero, SOLAR_SYSTEM, type OrbitalHero, type OrbitalHeroOptio
 const PLANETS = SOLAR_SYSTEM.map((p) => (p.name === "Mars" ? { ...p, color: "#e8b48c" } : p));
 
 const BASE: Partial<OrbitalHeroOptions> = {
-  background: "#121211",
+  background: "#101927",
   planets: PLANETS,
 };
 
-// The wide stage behind the home hero. The copy is on the left and the contact
-// column on the right, so the Sun sits low on the right, clear of the contact
-// column, and a scrim keeps the left-hand copy readable.
+// Keep the Sun on the right, above the controls and the time converter.
 const STAGE: Partial<OrbitalHeroOptions> = {
   ...BASE,
-  focus: [0.75, 0.5],
+  focus: [0.75, 0.48],
   scrim: "left",
   scrimStrength: 0.9,
   viewRadius: 2.6,
@@ -24,12 +22,12 @@ const STAGE: Partial<OrbitalHeroOptions> = {
   scrollZoom: 0.22,
 };
 
-// The band below 1024px. Nothing sits over it, so the Sun can sit mid-band.
+// Leave room for the controls at the foot of the mobile canvas.
 const BAND: Partial<OrbitalHeroOptions> = {
   ...BASE,
-  focus: [0.6, 0.5],
+  focus: [0.6, 0.46],
   scrim: "none",
-  viewRadius: 2.2,
+  viewRadius: 2.35,
   lead: 0.1,
   glow: 1,
   scrollTilt: 10,
@@ -69,8 +67,17 @@ function start() {
     const isPaused = paused();
     active.forEach((hero) => hero.setPaused(isPaused));
   });
+  const labels = document.querySelector<HTMLButtonElement>("[data-orbit-labels]");
+  if (labels) {
+    labels.hidden = false;
+    labels.addEventListener("click", () => {
+      document.dispatchEvent(new CustomEvent("orbitinspect"));
+    });
+  }
   document.addEventListener("orbitinspect", () => {
+    document.documentElement.classList.toggle("orbit-inspect");
     const isInspect = inspected();
+    labels?.setAttribute("aria-pressed", String(isInspect));
     active.forEach((hero) => hero.setInspect(isInspect));
   });
 }

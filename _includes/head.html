@@ -116,7 +116,7 @@
 {%- endif %}
   <link rel="stylesheet" href="{{ "/assets/css/main.css" | relative_url }}?v={{ site.time | date: '%s' }}">
   <script src="{{ "/assets/js/theme.js" | relative_url }}?v={{ site.time | date: '%s' }}"></script>
-{%- comment -%} Coming back from a note, its card or row has to exist before the first frame so the page change can pair them (theme.js): hold rendering until the list is parsed. {%- endcomment -%}
+{%- comment -%} Coming back from a note, its card has to exist before the first frame so the page change can pair them (theme.js): hold rendering until the list is parsed. {%- endcomment -%}
 {%- if page.url == "/notes/" %}
   <link rel="expect" href="#note-grid" blocking="render">
 {%- elsif page.url == "/" %}

@@ -1,8 +1,16 @@
 <header class="site-header">
   <div class="wrap site-header__inner">
-    <a class="site-header__name" href="{{ "/" | relative_url }}">Rahul Kar</a>
+    <a class="site-header__name" href="{{ "/" | relative_url }}">
+      <svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+        <circle cx="16" cy="16" r="10.5"/>
+        <ellipse cx="16" cy="16" rx="16" ry="4.6" transform="rotate(-35 16 16)"/>
+        <circle cx="23.5" cy="5.8" r="3.25" fill="var(--flare)" stroke="var(--bg)"/>
+      </svg>
+      Rahul Kar
+    </a>
     <nav class="site-nav" aria-label="Primary">
       <ul role="list">
+        <li><a href="{{ "/#cases" | relative_url }}" data-cases-link>Case studies</a></li>
         <li><a href="{{ "/how-i-work/" | relative_url }}"{% if page.url == "/how-i-work/" %} aria-current="page"{% endif %}>How I work</a></li>
         <li><a href="{{ "/notes/" | relative_url }}"{% if page.url == "/notes/" %} aria-current="page"{% elsif page.collection == "notes" %} aria-current="true"{% endif %}>Notes</a></li>
         <li><a href="{{ "/#about" | relative_url }}">About</a></li>

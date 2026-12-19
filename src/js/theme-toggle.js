@@ -17,7 +17,10 @@ export function initThemeToggle(btn) {
       requestAnimationFrame(function () { root.classList.remove("theme-switching"); });
     });
   }
-  function reflect() { btn.setAttribute("aria-pressed", String(isDark())); }
+  function reflect() {
+    btn.setAttribute("aria-pressed", String(isDark()));
+    btn.title = isDark() ? "Switch to light theme" : "Switch to dark theme";
+  }
 
   btn.addEventListener("click", function () {
     var next = isDark() ? "light" : "dark";

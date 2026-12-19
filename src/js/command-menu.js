@@ -183,8 +183,6 @@ export function initCommandMenu(doc) {
       return;
     }
     if (action === "inspect") {
-      var on = !doc.documentElement.classList.contains("orbit-inspect");
-      doc.documentElement.classList.toggle("orbit-inspect", on);
       doc.dispatchEvent(new CustomEvent("orbitinspect"));
       close();
       return;
@@ -248,6 +246,9 @@ export function initCommandMenu(doc) {
 
   function open() {
     if (dialog.open) return;
+    // Section commands must be able to scroll away from an open case study.
+    var reader = doc.querySelector(".case-dialog[open]");
+    if (reader) reader.close();
     clearTimeout(timers.close);
     exitLcdMode();
     opener = doc.activeElement;

@@ -2,68 +2,113 @@
 
 /* Home: hero -------------------------------------------------------------- */
 
-// Wide: name across the top; intro and datum in columns 1-7. The right side is
-// left open for the orbit, and contact lives in the footer.
 .hero {
-  padding-top: var(--hero-top);}
+  padding-top: clamp(3.375rem, 5.2vw, 5.75rem);
+
+  @include narrow { padding-top: 2.25rem; }
+}
+
+.hero__title {
+  @include label;
+  color: var(--flare);
+
+  @include narrow {
+    font-size: 0.6875rem;
+    letter-spacing: 0.035em;
+  }
+
+  @media (max-width: 29.99em) {
+    span { display: block; }
+  }
+
+  @include mid {
+    display: flex;
+    align-items: center;
+    gap: 0.65em;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+
+    &::before {
+      content: "";
+      width: 2.2em;
+      height: 1px;
+      background: currentColor;
+    }
+  }
+}
 
 .hero__name {
-  @include wide { @include cols(1, 12); }
+  margin-top: 1.25rem;
+  letter-spacing: -0.046em;
+
+  @include narrow { margin-top: 0.875rem; }
+
+  &::after {
+    content: "";
+    display: inline-block;
+    width: 0.091em;
+    height: 0.091em;
+    margin-left: 0.06em;
+    border-radius: 50%;
+    background: var(--flare);
+  }
+}
+
+.hero__intro {
+  @include wide { @include cols(1, 7); }
 }
 
 .hero__role {
-  margin-top: var(--s-4);
-  font-size: var(--fs-h3);
-  font-weight: 500;
-  line-height: 1.3;
+  margin-top: var(--s-5);
+  max-width: 46ch;
+  font-size: clamp(1.125rem, 1.55vw, 1.5625rem);
+  line-height: 1.52;
   letter-spacing: -0.01em;
   color: var(--ink-2);
-}
 
-// What I do, now and before: label and value on one line, set a little
-// larger than body text so the hero reads as facts, not a slogan.
-.hero__facts {
-  display: grid;
-  gap: var(--s-2);
-  margin-top: var(--s-4);
-
-  > div {
-    display: grid;
-    grid-template-columns: 4.5rem minmax(0, 1fr);
-    column-gap: var(--s-3);
-    align-items: baseline;
-    padding-top: var(--s-2);
-    border-top: 1px solid var(--rule);
-  }
-
-  dt {
-    @include label;
-    color: var(--ink-3);
-  }
-
-  dd {
-    font-size: clamp(1.1875rem, 1.0417rem + 0.6481vw, 1.625rem); // 19 -> 26
-    font-weight: 450;
-    line-height: 1.3;
-    letter-spacing: -0.01em;
-  }
+  @include narrow { margin-top: var(--s-4); }
 }
 
 .hero__cta {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
-  gap: var(--s-2) var(--s-5);
-  margin-top: var(--s-5);
-}
+  gap: 0.875rem;
+  margin-top: 2.125rem;
 
-.hero__intro,
-.hero .datum {
-  @include wide { @include cols(1, 7); }
-}
+  .button {
+    background: var(--flare);
+    .icon { transform: rotate(-45deg); }
+    &:hover { background: var(--ink); }
+  }
 
-.hero .datum {
-  margin-top: var(--s-5);
+  .link-arrow {
+    justify-content: center;
+    padding-inline: var(--s-5);
+    gap: 1.25rem;
+    min-height: 52px;
+    border: 1px solid #717885;
+    border-radius: 7px;
+    font-size: 1rem;
+    font-weight: 600;
+    transition: border-color var(--dur-1) var(--ease), background-color var(--dur-1) var(--ease);
+
+    > span { text-decoration: none; background: none; }
+    &:hover { border-color: var(--ink); background: var(--bg-inset); }
+  }
+
+  @include narrow {
+    margin-top: var(--s-5);
+    gap: var(--s-3);
+
+    .book, .link-arrow { flex: 1 1 8rem; }
+
+    .button, .link-arrow {
+      min-height: 48px;
+      font-size: var(--fs-small);
+      gap: var(--s-3);
+      padding-inline: var(--s-2);
+    }
+  }
 }
 
 /* Contact: in the footer, on every page ---------------------------------- */
@@ -234,13 +279,6 @@
   }
 }
 
-// Inside a section the ink rule above already opens the list.
-.section .rows {
-  border-top: 0;
-
-  > .row:first-child { padding-top: 0; }
-}
-
 /* Home: about ------------------------------------------------------------- */
 
 .about__text {
@@ -337,7 +375,14 @@
 // From 1024px the title takes the left half of the page grid, and the lede and
 // the email button the right half.
 .approach__head {
-  .page__lede { text-wrap: balance; }
+  align-items: center;
+  row-gap: var(--s-4);
+
+  .page__lede {
+    max-width: 35ch;
+    font-size: var(--fs-h3);
+    text-wrap: balance;
+  }
 
   @include wide {
     grid-template-columns: subgrid;
@@ -460,10 +505,10 @@ $chip-h: 1.375rem;
 // Each step's drawing: under the summary, as wide as its column from 1280px.
 .playbook__art {
   max-width: 16rem;
-  padding-block: var(--s-2);
+  padding: var(--s-3);
 
   @include mid { max-width: 18rem; }
-  @include xl { max-width: none; padding-block: 0; }
+  @include xl { max-width: none; }
 }
 
 // The number chip. The list already gives screen readers the position, so the

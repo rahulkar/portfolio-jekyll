@@ -12,6 +12,7 @@ import { initLcd } from "./lcd.js";
 import { initMotion } from "./motion.js";
 import { initGlyphs } from "./glyphs.js";
 import { initParts } from "./parts.js";
+import { initCaseStudies } from "./case-studies.js";
 
 function start() {
   var root = document.documentElement;
@@ -31,6 +32,7 @@ function start() {
   initPlot(document);
   initLcd(document);
   initParts(document);
+  initCaseStudies(document);
 
   // 404: show the path that failed to resolve (as text, never as HTML).
   var path = document.getElementById("err-path");

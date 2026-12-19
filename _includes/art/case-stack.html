@@ -1,0 +1,44 @@
+{%- assign stack = include.id | append: "-" | append: include.icon -%}
+<g transform="translate({{ include.at }})" color="{{ include.color }}">
+  <defs>
+    <linearGradient id="{{ stack }}-rim">
+      <stop stop-color="currentColor" stop-opacity=".48"/>
+      <stop offset=".12" stop-color="currentColor" stop-opacity=".16"/>
+      <stop offset=".46" stop-color="currentColor" stop-opacity=".35"/>
+      <stop offset=".5" stop-color="currentColor" stop-opacity=".75"/>
+      <stop offset=".54" stop-color="currentColor" stop-opacity=".25"/>
+      <stop offset=".87" stop-color="currentColor" stop-opacity=".07"/>
+      <stop offset="1" stop-color="currentColor" stop-opacity=".46"/>
+    </linearGradient>
+    <linearGradient id="{{ stack }}-glass" x1="0" y1="0" x2=".5" y2="1">
+      <stop stop-color="currentColor" stop-opacity=".65"/>
+      <stop offset=".39" stop-color="currentColor" stop-opacity=".12"/>
+      <stop offset=".72" stop-color="currentColor" stop-opacity=".2"/>
+      <stop offset="1" stop-color="currentColor" stop-opacity=".44"/>
+    </linearGradient>
+    <radialGradient id="{{ stack }}-pool">
+      <stop stop-color="currentColor" stop-opacity=".32"/>
+      <stop offset="1" stop-color="currentColor" stop-opacity="0"/>
+    </radialGradient>
+    <g id="{{ stack }}-layer">
+      <use href="#case-edge" fill="#101828"/>
+      <use href="#case-edge" fill="url(#{{ stack }}-rim)" stroke="currentColor" stroke-opacity=".7"/>
+      <use href="#case-face" fill="#101927" stroke="currentColor" stroke-width="2.2" filter="url(#case-soft)"/>
+      <use href="#case-face" fill="#121829"/>
+      <use href="#case-face" fill="url(#{{ stack }}-glass)" stroke="currentColor"/>
+      <use href="#case-face" transform="scale(.89)" stroke="currentColor" stroke-width=".75" stroke-opacity=".56"/>
+      <use href="#case-pins"/>
+    </g>
+  </defs>
+  <ellipse cy="36" rx="168" ry="147" fill="url(#{{ stack }}-pool)"/>
+  <ellipse cy="77" rx="98" ry="54" fill="#020712" opacity=".75" filter="url(#case-mist)"/>
+  {% unless include.icon == "person" %}<use href="#{{ stack }}-layer" y="50" opacity=".68"/>{% endunless %}
+  <use href="#{{ stack }}-layer" y="25" opacity=".88"/>
+  <use href="#{{ stack }}-layer" stroke-width="1.7"/>
+  <g transform="{% if include.icon == 'person' %}scale(1.2 .92){% else %}matrix(1.03 .54 -1.03 .54 0 0){% endif %}">
+    <use href="#case-icon-{{ include.icon }}" stroke-width="3.6" stroke="currentColor" filter="url(#case-soft)"/>
+    <use href="#case-icon-{{ include.icon }}" stroke-width="2.8" stroke="#fff6eb"/>
+  </g>
+  <use href="#case-light" transform="translate(-94 5) scale(.66)"/>
+  <use href="#case-light" transform="translate(9 49) scale(.69)"/>
+</g>

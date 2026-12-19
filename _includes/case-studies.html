@@ -1,0 +1,75 @@
+{% capture sample_label -%}
+  <span class="cases__sample">
+    <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="9" cy="9" r="7"/><path d="M9 8v5m0-8v1.5"/></svg>
+    Sample projects &amp; metrics
+  </span>
+{%- endcapture %}
+{% capture arrow -%}
+  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 12h19m-8-8 8 8-8 8"/></svg>
+{%- endcapture %}
+<section class="wrap cases" id="cases" aria-labelledby="cases-title">
+  <div class="cases__heading">
+    <h2 id="cases-title">Case studies</h2>
+    {{ sample_label }}
+  </div>
+  <div class="cases__tabs" role="tablist" aria-label="Choose a case study" hidden>
+    {%- for study in site.data.case_studies %}
+    <button type="button" role="tab" id="tab-{{ study.id }}" aria-controls="case-{{ study.id }}" aria-selected="{{ forloop.first }}"{% unless forloop.first %} tabindex="-1"{% endunless %}>
+      <span class="cases__number" aria-hidden="true">{{ forloop.index | prepend: "0" }}</span>
+      <span class="cases__wide">{{ study.tab | escape }}</span>
+      <span class="cases__narrow">{{ study.mobile_tab | escape }}</span>
+      {{ arrow }}
+    </button>
+    {%- endfor %}
+  </div>
+
+  {% include art/case-defs.html %}
+  {%- for study in site.data.case_studies %}
+  {% capture title %}{{ study.title | escape }} <i>{{ study.emphasis | escape }}</i>{% endcapture %}
+  {% capture outcome -%}
+    <p class="case-result">
+      <span class="case-result__values">
+        <span class="sr-only">From </span><span>{{ study.before | escape }}</span>
+        {{ arrow }}
+        <span class="sr-only"> to </span><strong>{{ study.after | escape }}</strong>
+      </span>
+      <span class="case-result__metric">{{ study.metric | escape }}</span>
+    </p>
+  {%- endcapture %}
+  <div class="case-panel" id="case-{{ study.id }}">
+    {% include art/case.html study=study %}
+    <div class="case-panel__copy">
+      <p class="case-kicker">{{ study.topic | escape }} <span>/</span> {{ study.field | escape }}</p>
+      <h3 class="case-title{% if study.title.size > 18 %} case-title--long{% endif %}">{{ title }}</h3>
+      <p class="case-panel__summary">{{ study.summary | escape }}</p>
+      {{ outcome }}
+      {%- comment -%} The reader moves this story into the shared dialog. Without JS, details opens inline. {%- endcomment %}
+      <details>
+        <summary class="case-read">Read case study {{ arrow }}</summary>
+        <div class="case-story">
+          <div class="case-story__intro">
+            <p class="case-kicker">{{ study.topic | escape }} <span>/</span> {{ study.role | escape }}</p>
+            <h2 class="case-title" id="story-{{ study.id }}">{{ title }}</h2>
+            {{ outcome }}
+          </div>
+          <h3>The problem</h3>
+          <p>{{ study.problem | escape }}</p>
+          <h3>{{ study.decision | escape }}</h3>
+          <p>{{ study.approach | escape }}</p>
+          <h3>The trade-off</h3>
+          <p>{{ study.tradeoff | escape }}</p>
+          <h3>How the result was measured</h3>
+          <p>{{ study.measurement | escape }}</p>
+        </div>
+      </details>
+    </div>
+  </div>
+  {%- endfor %}
+</section>
+<dialog class="case-dialog" aria-label="Case study">
+  <div class="case-dialog__head">
+    {{ sample_label }}
+    <button type="button" aria-label="Close case study">{% include icon.html name="close" class="icon--lg" %}</button>
+  </div>
+  <div class="case-dialog__body"></div>
+</dialog>

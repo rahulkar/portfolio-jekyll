@@ -49,8 +49,12 @@
   }
 
   // The orbital hero prints as plain copy on white, without the canvas.
+  .hero { padding-top: 0; }
+
   .orbit-stage {
     @include light-tokens;
+    margin: 0;
+    padding: 0;
     background: transparent;
   }
 
@@ -61,6 +65,20 @@
   .orbit-band {
     display: none !important;
   }
+
+  // Include every summary on paper, independent of which tab was active.
+  .cases { display: block; }
+  .cases__tabs, .case-diagram, .case-read, .case-dialog { display: none !important; }
+  .case-panel {
+    display: block !important;
+    margin-top: 5mm;
+    break-inside: avoid;
+  }
+  .case-panel .case-title { font-size: 16pt; margin: 2mm 0; }
+  .case-panel .case-title i { display: inline; }
+  .case-panel__summary { font-size: 10.5pt; max-width: none; }
+  .case-result { margin: 2mm 0; }
+  .case-result__values { font-size: 13pt; }
 
   a[href^="http"]::after {
     content: " (" attr(href) ")";
@@ -75,14 +93,9 @@
     color: var(--ink-2);
   }
 
-  .row__link::after,
   .note-card__link::after {
     position: static;
     inset: auto;
-  }
-
-  .row::before {
-    display: none;
   }
 
   // A note prints as its title, facts, contents and text.
@@ -104,10 +117,14 @@
   }
 
   .playbook__stage,
-  .row,
+  .note-card,
   figure {
     break-inside: avoid;
   }
+
+  .approach, .approach__head { row-gap: var(--s-2); }
+  .approach__head .page__lede { max-width: none; }
+  .approach__head .print-only { font-size: 9pt; }
 
   // The steps set tighter than on screen, so the brief is one A4 page.
   .playbook {
@@ -126,8 +143,8 @@
 
   // Drawings stay on screen; icons print.
   .playbook__art,
-  .note__art,
   .note-card__art,
+  .note__art,
   .error__art {
     display: none !important;
   }

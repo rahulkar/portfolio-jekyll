@@ -1,7 +1,7 @@
 // The datum as a converter: point at the scale, drag along it, or focus it
 // and use the arrow keys, to read any time of day in Kolkata in the
 // visitor's own time. To assistive technology it is a slider; the probe is
-// drawn in ink, so red still only ever means "now".
+// drawn in ink to distinguish it from the current time.
 import { IST, hhmm, istNow, inKolkata } from "./clock.js";
 
 var STEP = 15; // arrow keys
@@ -116,6 +116,8 @@ export function initDatumProbe(doc) {
   function hide() {
     datum.classList.remove("is-probing");
     resetBtn.hidden = true;
+    value = -1;
+    label(nearest());
   }
 
   function fromX(x) {
@@ -125,7 +127,7 @@ export function initDatumProbe(doc) {
 
   track.addEventListener("pointermove", function (e) {
     if (e.pointerType !== "mouse" && !dragging) return;
-    hovering = true;
+    hovering = e.pointerType === "mouse";
     show(fromX(e.clientX));
   });
   track.addEventListener("pointerdown", function (e) {
@@ -137,14 +139,20 @@ export function initDatumProbe(doc) {
     show(fromX(e.clientX));
   });
   track.addEventListener("pointerup", function () { dragging = false; });
-  track.addEventListener("pointercancel", function () { dragging = false; });
-  track.addEventListener("pointerleave", function () {
+  track.addEventListener("pointercancel", function () {
+    dragging = false;
+    hide();
+  });
+  track.addEventListener("pointerleave", function (e) {
+    // Touch sends pointerleave between pointerup and focus. Keep the tapped
+    // value until Reset, a tap outside, or keyboard focus leaves the widget.
+    if (e.pointerType !== "mouse") return;
     hovering = false;
     if (doc.activeElement !== track) hide();
   });
   resetBtn.addEventListener("click", function () {
     hide();
-    if (doc.activeElement === track || doc.activeElement === resetBtn) track.blur();
+    track.blur();
   });
   doc.addEventListener("pointerdown", function (e) {
     if (e.pointerType === "mouse") return;
@@ -155,8 +163,8 @@ export function initDatumProbe(doc) {
   track.addEventListener("focus", function () {
     if (!datum.classList.contains("is-probing")) show(nearest());
   });
-  track.addEventListener("blur", function () {
-    if (!hovering) hide();
+  datum.addEventListener("focusout", function (e) {
+    if (!hovering && !datum.contains(e.relatedTarget)) hide();
   });
   track.addEventListener("keydown", function (e) {
     var m = value < 0 ? nearest() : value;

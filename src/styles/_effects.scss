@@ -1,6 +1,5 @@
 // The colour and light layer over the datum's ink: the orbit's hues carried
-// down the page, pressed states, frosted glass, and motion controls. Red is
-// not part of this: it still only means "now".
+// down the page, pressed states, frosted glass and motion controls.
 @use "mixins" as *;
 
 /* Hues -------------------------------------------------------------------- */
@@ -51,23 +50,13 @@
   }
 }
 
-// On the home page, from 1024px, the header sits over the dark stage and
-// takes the dark tokens, in either theme. Once the stage has scrolled away
-// (stage-header.js sets is-past-stage) it takes the page's own again. This
-// needs a script to hand the colours back, so it applies only where scripts
-// run (.js, set by theme.js); without one the header keeps the page's colours.
-@include wide {
-  html.js:not(.is-past-stage) .has-stage .site-header {
-    @include dark-tokens;
-    --focus: var(--ink);
-    border-bottom-color: color-mix(in srgb, var(--ink) 12%, transparent);
-    background: color-mix(in srgb, var(--bg) 35%, transparent);
-    color: var(--ink);
-
-    @media (prefers-contrast: more) {
-      @include more-contrast;
-    }
-  }
+// The non-sticky phone header scrolls away with the dark hero. Sticky
+// headers switch to the page palette as soon as they clear the hero.
+html.js:not(.is-past-stage) .has-stage .site-header {
+  @include night-sky;
+  color: var(--ink);
+  background: var(--bg);
+  border-bottom-color: var(--rule);
 }
 
 @media (prefers-reduced-transparency: reduce) {
@@ -325,30 +314,16 @@
 
 /* The orbit's pause control ----------------------------------------------- */
 
-// The two orbits run by themselves, so there is a way to stop them: a button
-// on the hero from 1024px, the footer's orbit itself (a button lies over it),
-// and a command in the command menu (motion.js). The choice is the class motion-paused on <html>.
+// The pause button is shared by the hero and the miniature in the footer.
 .motion-toggle {
-  @include label;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--s-2);
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0 var(--s-3);
-  border: 1px solid var(--ink-3);
-  border-radius: 0;
   background: transparent;
-  color: var(--ink);
   cursor: pointer;
-  transition:
-    background-color var(--dur-1) var(--ease),
-    transform var(--dur-1) var(--ease);
+  transition: background-color var(--dur-1) var(--ease), transform var(--dur-1) var(--ease);
 
-  &:hover { background: var(--bg-inset); }
   &:active { transform: scale(0.96); }
-
   > span { display: inline-flex; }
 }
 
@@ -396,38 +371,6 @@
   }
 }
 
-// On the hero from 1024px, in the stage's bottom right corner, over the orbit.
-// Below that the orbit is a band of its own under the hero and the button is
-// left out; the footer's orbit and the command menu still pause it.
-.orbit-stage__controls {
-  display: none;
-
-  @include wide {
-    display: flex;
-    justify-content: flex-end;
-    position: absolute;
-    right: 0;
-    bottom: calc(var(--s-9) + var(--s-2));
-    left: 0;
-    pointer-events: none;
-
-    > .motion-toggle {
-      pointer-events: auto;
-      background: color-mix(in srgb, var(--bg) 55%, transparent);
-
-      &:hover { background: var(--bg-inset); }
-    }
-  }
-}
-
-// Nothing moves under reduced motion, so there is nothing to pause.
-@media (prefers-reduced-motion: reduce) {
-  .motion-toggle,
-  .orbit-stage__controls {
-    display: none !important;
-  }
-}
-
-@media print {
+@media (prefers-reduced-motion: reduce), print {
   .motion-toggle { display: none !important; }
 }

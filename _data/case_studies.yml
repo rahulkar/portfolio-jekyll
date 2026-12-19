@@ -1,0 +1,82 @@
+# Illustrative scenarios. The shared sample label is in _includes/case-studies.html.
+# The id also identifies the diagram and anchors the tab to its panel.
+- id: handoff
+  tab: Agent handoff
+  mobile_tab: AI handoff
+  topic: Agentic AI
+  field: Customer support
+  title: When an AI agent
+  emphasis: needs a human
+  summary: After two failed lookups, the agent passes the ticket to an engineer with a record of what it tried.
+  metric: Median time to handoff
+  before: 14 min
+  after: 3 min
+  role: Solution architect
+  problem: A missing account number sent the support agent back to the same lookup. Customers waited while the agent repeated a request that could never succeed.
+  decision: Set a retry limit for each ticket
+  approach: I moved the retry counter outside the model’s control. A second failed lookup sends the ticket, the error and the last two attempts to the support queue.
+  tradeoff: Some temporary failures now reach an engineer. A separate retry policy for network timeouts would keep those tickets out of the queue.
+  measurement: When I replayed 200 blocked tickets through both workflows, the median time from the first failed lookup to queue entry fell from 14 minutes to 3. I’d also track how often engineers send the ticket back to the agent.
+  diagram:
+    description: An agent retries a lookup. After two failures a decision gate routes the ticket to a human for review.
+    source: Agent
+    destination: Human review
+    gate: 2 failed lookups
+    source_icon: agent
+    destination_icon: person
+    source_color: "#ff965c"
+    destination_color: "#81d6ff"
+
+- id: legacy
+  tab: Legacy integration
+  mobile_tab: Legacy API
+  topic: Architecture
+  field: Order management
+  title: Faster order lookups
+  emphasis: on a legacy API
+  summary: A 30-second cache handles repeat order lookups. Updates still go straight to the original system.
+  metric: 95th percentile response time
+  before: 2.4 s
+  after: 0.38 s
+  role: Solution architect
+  problem: The order page fetched the same status every time a customer refreshed it. During peak hours those reads competed with the updates warehouse staff needed to make.
+  decision: Cache only the busiest read path
+  approach: I prototyped a cache for order status with a 30-second expiry. Updates still go straight to the source and invalidate the cached status as soon as they succeed.
+  tradeoff: A change made outside the API can take up to 30 seconds to appear. Staff who need the latest status can still read it directly.
+  measurement: With the same peak-hour traffic replay, 95% of status requests finished within 380 milliseconds, down from 2.4 seconds. The test excluded writes and used a warm cache.
+  diagram:
+    description: An order API sends repeat reads through a cache while writes go directly to the legacy system.
+    source: Order API
+    destination: Legacy system
+    gate: Cached reads
+    source_icon: api
+    destination_icon: data
+    source_color: "#81d6ff"
+    destination_color: "#7df4cd"
+
+- id: release
+  tab: Release pipeline
+  mobile_tab: Releases
+  topic: DevOps
+  field: Delivery automation
+  title: A shorter path
+  emphasis: to production
+  summary: Independent tests run in parallel. Each environment receives the same build, so a release no longer waits for a rebuild.
+  metric: Median release time
+  before: 48 min
+  after: 16 min
+  role: Technology lead
+  problem: The pipeline built the same application three times. The slowest test suite held up every other check, even when those tests had no shared dependencies.
+  decision: Build once and run independent checks together
+  approach: I ran independent tests in parallel and kept the database tests in sequence. Each environment then received the same versioned build after the test gate passed.
+  tradeoff: Parallel checks require more runners at peak times. I capped the number of simultaneous jobs to keep costs predictable.
+  measurement: Across 30 matched builds, median elapsed time from starting the pipeline to finishing deployment fell from 48 minutes to 16. The timing excludes manual approval queues.
+  diagram:
+    description: The build runs through parallel tests and a single test gate before deployment to production.
+    source: Build
+    destination: Production
+    gate: Test gate
+    source_icon: box
+    destination_icon: cloud
+    source_color: "#baa0ff"
+    destination_color: "#ff965c"

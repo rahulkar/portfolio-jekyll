@@ -1,5 +1,5 @@
 // The command menu (Ctrl+K), its header trigger, and the layout grid it can
-// switch on. Square corners, ink rules and no accent, like everything else.
+// switch on.
 @use "mixins" as *;
 
 kbd {
@@ -23,6 +23,7 @@ kbd {
 // The track is reserved in the header grid, so revealing it moves nothing.
 .cmdk-trigger {
   grid-area: cmdk;
+  border-radius: 6px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -40,13 +41,16 @@ kbd {
 
   > .icon { width: 16px; height: 16px; }
 
-  @include mid { width: 6.5rem; }
+  @media (min-width: 57.501em) { width: 6.5rem; }
 }
 
 .cmdk-trigger__keys {
+  border-radius: 5px;
+  border-color: var(--rule);
+  padding: 0.3125rem 0.4375rem;
   display: none;
 
-  @include mid { display: inline-flex; }
+  @media (min-width: 57.501em) { display: inline-flex; }
 }
 
 /* Dialog ------------------------------------------------------------------ */
@@ -58,6 +62,7 @@ kbd {
   margin: 12vh auto auto;
   padding: 0;
   border: 1px solid var(--ink);
+  border-radius: 10px;
   background: var(--bg);
   color: var(--ink);
   box-shadow: 0 1.5rem 3rem -1rem rgba(0, 0, 0, 0.35);

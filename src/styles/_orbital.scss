@@ -1,16 +1,10 @@
-// The orbital hero on the home page. From 1024px, where the hero has two
-// columns, the stage is dark in both page themes, so the copy on it takes the
-// dark tokens, and the canvas sits behind the copy. There the stage also runs
-// up under the header (which takes the dark tokens while it is over it) and
-// fades into the page below. Narrower screens keep the page's own colours for
-// the hero, and show the orbit in a band after it.
 @use "mixins" as *;
 
+// The hero stays dark in both themes. Keep the canvas clear of the copy
+// and the time converter even as the camera tilts.
 .orbit-stage {
-  // Derived tokens resolve where they are declared, so the root's light values
-  // would reach the stage unless the stage declares them again.
+  @include night-sky;
   --datum: var(--ink-3);
-  --focus: var(--ink);
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -18,96 +12,98 @@
   color: var(--ink);
 
   @include wide {
-    @include dark-tokens;
-  }
-
-  // Mirrors the higher-contrast override in _modes.scss, which targets :root.
-  @media (prefers-contrast: more) {
-    @include more-contrast;
-  }
-
-  > :not(canvas) {
-    position: relative;
-    z-index: 1;
+    margin-top: calc(-1 * (var(--header-h) + 1px));
+    padding-top: calc(var(--header-h) + 1px);
   }
 }
 
 .orbital-hero__canvas {
   position: absolute;
   inset: 0;
-  z-index: 0;
+  z-index: -1;
   display: block;
   width: 100%;
   height: 100%;
-}
-
-// This veil is drawn over the canvas and under the copy: film grain, and a
-// fade into the page that follows. The stage keeps a strip of its own below
-// the datum for that fade, so the page's colour (light, in the light theme)
-// never comes up behind the copy.
-$stage-fade: var(--s-9);
-
-@include wide {
-  .orbit-stage {
-    padding-bottom: $stage-fade;
-  }
-
-  .orbit-stage::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    background:
-      var(--grain),
-      linear-gradient(to bottom, transparent calc(100% - #{$stage-fade}), var(--page-bg) 100%);
-  }
-
-  // Under the header: the stage starts at the top of the window.
-  .has-stage .orbit-stage {
-    margin-top: calc(-1 * (var(--header-h) + 1px));
-    padding-top: calc(var(--header-h) + 1px);
-  }
-}
-
-// Below 1024px there is no room beside the copy, so the orbit sits in a band
-// after the hero, clear of its text. The band is dark in both page themes, the
-// same as the wide stage.
-.orbit-band {
-  @include dark-tokens;
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  height: 15rem;
-  margin-top: var(--s-5);
-  margin-bottom: var(--s-2);
-  background: var(--bg);
-  touch-action: pan-y;
-  // Both edges fade out, so in the light theme the band is not a hard bar.
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent);
-  mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent);
-
-  // Grain over the canvas.
-  &::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    pointer-events: none;
-    background: var(--grain);
-  }
+  mask-image: linear-gradient(transparent, #000 16%, #000 78%, transparent);
 
   @include wide {
-    display: none;
+    mask-image:
+      linear-gradient(to right, transparent 48%, #000 63%),
+      linear-gradient(to bottom, #000 60%, transparent 86%);
+    mask-composite: intersect;
   }
 }
 
-.orbit-band__caption {
-  @include label;
-  position: absolute;
-  right: var(--margin);
-  bottom: var(--s-4);
-  z-index: 2;
-  color: var(--ink-3);
-  pointer-events: none;
+// Keep labels legible at the edges of the drawing.
+.orbit-inspect .orbital-hero__canvas {
+  mask-image: linear-gradient(transparent, #000 8%, #000 85%, transparent);
+
+  @include wide {
+    mask-image:
+      linear-gradient(to right, transparent 47%, #000 55%),
+      linear-gradient(to bottom, #000 75%, transparent 88%);
+    mask-composite: intersect;
+  }
+}
+
+// On phones and tablets the canvas mounts in this band. On desktop the
+// canvas fills the stage and only its controls stay in the right column.
+.orbit-band {
+  isolation: isolate;
+  position: relative;
+  display: grid;
+  align-items: end;
+  min-height: clamp(18rem, 43vw, 24rem);
+  margin: var(--s-2) calc(-1 * var(--margin)) 0;
+  touch-action: pan-y;
+
+  @include wide {
+    @include cols(8, 12);
+    grid-row: 3;
+    align-self: end;
+    min-height: 0;
+    margin: 0;
+    top: var(--s-7);
+  }
+}
+
+// Keep a static illustration when the canvas script cannot run.
+html:not(.js) .orbit-band {
+  align-self: center;
+  place-items: center;
+  top: 0;
+  @include wide { grid-row: 1 / 4; }
+
+  noscript { display: block; width: min(80%, 24rem); }
+  .orbit-mini { width: 100%; }
+  .orbit-stage__controls { display: none; }
+}
+
+.orbit-stage__controls {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+
+  @include wide { justify-content: flex-end; }
+
+  > button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s-2);
+    min-height: 44px;
+    padding: 0 0.875rem;
+    border: 1px solid #ffffff52;
+    border-radius: 2rem;
+    background: color-mix(in srgb, var(--bg) 80%, transparent);
+    color: var(--ink);
+    font: 500 0.875rem var(--sans);
+    letter-spacing: normal;
+    text-transform: none;
+    cursor: pointer;
+
+    &:hover { background: var(--bg-inset); border-color: var(--ink-2); }
+    &[aria-pressed="true"] { color: var(--flare); border-color: currentColor; }
+  }
 }

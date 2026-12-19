@@ -827,36 +827,59 @@ function createHero(
     /* Inspect mode: hairline telemetry labels for the planets and solar apex. */
     if (opts.inspect) {
       ctx.save();
-      ctx.font = '10px "Fragment Mono", ui-monospace, monospace';
+      const onStage = opts.scrim === "left";
+      const compact = width < 640;
+      const leftEdge = onStage ? width * 0.55 : 8;
+      const topEdge = onStage ? 80 : 32;
+      const bottomEdge = onStage ? height * 0.73 : height - 59;
+      const labels: { left: number; right: number; y: number }[] = [];
+      ctx.font = '11px "Fragment Mono", ui-monospace, monospace';
       ctx.textBaseline = "middle";
-      for (const o of shots) {
-        if (o.x < 16 || o.x > width - 16 || o.y < 16 || o.y > height - 16) continue;
-        const [r, g, b] = o.el.rgb;
-        const rightSide = o.x < width - 110;
-        const dx = rightSide ? 14 : -14;
-        ctx.strokeStyle = `rgba(${r},${g},${b},0.75)`;
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(o.x, o.y);
-        ctx.lineTo(o.x + dx, o.y - 10);
-        ctx.lineTo(o.x + dx + (rightSide ? 6 : -6), o.y - 10);
-        ctx.stroke();
-        ctx.fillStyle = "rgba(236,234,228,0.92)";
-        ctx.textAlign = rightSide ? "left" : "right";
-        const au = o.el.p.a < 10 ? o.el.p.a.toFixed(2) : o.el.p.a.toFixed(1);
-        ctx.fillText(`${o.el.p.name.toUpperCase()} · ${au} AU`, o.x + dx + (rightSide ? 10 : -10), o.y - 10);
+      ctx.lineJoin = "round";
+
+      // Try either side of the body before moving a label up or down.
+      // Skip a label if it would cover another one or fall under the controls.
+      function annotate(x: number, y: number, text: string, color: string) {
+        if (x < leftEdge || x > width - 8 || y < topEdge - 12 || y > bottomEdge + 24) return;
+        const w = ctx.measureText(text).width;
+        for (const dy of [-12, 12, -32, 32, -52, 52]) {
+          const ty = y + dy;
+          if (ty < topEdge || ty > bottomEdge) continue;
+          for (const sign of [1, -1]) {
+            const tx = x + sign * 22;
+            const left = sign > 0 ? tx : tx - w;
+            const right = left + w;
+            if (left < leftEdge || right > width - 8) continue;
+            if (labels.some(b => Math.abs(b.y - ty) < 17 && b.left < right + 6 && b.right > left - 6)) continue;
+            if (Math.abs(cy - ty) < 18 && left < cx + 18 && right > cx - 18) continue;
+            labels.push({ left, right, y: ty });
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(x + sign * 13, ty);
+            ctx.lineTo(tx - sign * 4, ty);
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+            ctx.textAlign = sign > 0 ? "left" : "right";
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = opts.background;
+            ctx.strokeText(text, tx, ty);
+            ctx.fillStyle = "#f7f4ee";
+            ctx.fillText(text, tx, ty);
+            return;
+          }
+        }
       }
-      project(DIR.x * 0.85, DIR.y * 0.85, DIR.z * 0.85);
-      if (P.ok) {
-        ctx.strokeStyle = "rgba(255,242,204,0.65)";
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(cx, cy);
-        ctx.lineTo(P.x, P.y);
-        ctx.stroke();
-        ctx.fillStyle = "rgba(255,242,204,0.9)";
-        ctx.textAlign = P.x >= cx ? "left" : "right";
-        ctx.fillText("19.4 KM/S → HERCULES", P.x + (P.x >= cx ? 6 : -6), P.y);
+
+      for (const o of shots) {
+        const planet = o.el.p;
+        const au = planet.a.toFixed(planet.a < 10 ? 2 : 1);
+        const name = planet.name.toUpperCase();
+        annotate(o.x, o.y, compact ? name : name + " · " + au + " AU", planet.color);
+      }
+      if (!compact) {
+        project(DIR.x * 0.85, DIR.y * 0.85, DIR.z * 0.85);
+        if (P.ok) annotate(P.x, P.y, "19.4 KM/S → HERCULES", opts.sunColor);
       }
       ctx.restore();
     }

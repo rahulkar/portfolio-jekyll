@@ -1,24 +1,42 @@
-// The datum: a 24-hour scale of Kolkata time, the site's one signature.
-// Every stroke is a border in --datum (ink-3, at least 5:1). The only red is
-// the now-tick, placed by clock.js through the --now custom property. It
-// jumps once a minute, like a station clock, so `left` never transitions.
+// The 24-hour Kolkata converter follows the orbit at every width.
 @use "mixins" as *;
 
 .datum {
-  margin-top: var(--s-8);
+  display: grid;
+  align-items: center;
+  gap: var(--s-2);
+  margin-top: 1.25rem;
+  border-top: 1px solid var(--rule);
+  padding: 1.125rem 0 0.875rem;
+
+  @include wide {
+    grid-template-columns: auto minmax(0, 1fr) 15rem;
+    gap: var(--s-7);
+    margin-top: 4.75rem;
+  }
 }
 
 .datum__label {
   @include label;
-  color: var(--ink-2);
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  font-size: 0.8125rem;
+
+  &::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    margin-left: 5px;
+    border-radius: 50%;
+    background: var(--flare);
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--flare) 10%, transparent);
+  }
 }
 
-// Inside the 64px scale: time label 0-13, cap 17-23, tick 20-48, line 40,
-// ticks 41-45 (49 on the hour marks), hour labels 52-64.
 .datum__scale {
   position: relative;
   height: 4rem;
-  margin-top: var(--s-2);
 }
 
 .datum__drawing {
@@ -28,7 +46,7 @@
 
 .datum__ticks {
   position: absolute;
-  top: 40px;
+  top: 32px;
   left: 0;
   right: 0;
   display: flex;
@@ -46,7 +64,7 @@
 
 .datum__marks {
   position: absolute;
-  top: 52px;
+  top: 44px;
   left: 0;
   right: 0;
   font-family: var(--mono);
@@ -72,9 +90,9 @@
   top: 20px;
   left: calc(var(--now, 0) * 100%);
   width: 0;
-  height: 28px;
+  height: 20px;
   margin-left: -1px;
-  border-left: 2px solid var(--accent);
+  border-left: 2px solid var(--flare);
   opacity: 0;
 
   &::before {
@@ -84,7 +102,7 @@
     left: -4px;
     width: 0;
     height: 0;
-    border: 3px solid var(--accent);
+    border: 3px solid var(--flare);
   }
 }
 
@@ -93,9 +111,9 @@
   top: 0;
   left: calc(var(--now, 0) * 100% + 8px);
   font-family: var(--mono);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   line-height: 1;
-  color: var(--ink);
+  color: var(--flare);
   white-space: nowrap;
   opacity: 0;
 }
@@ -112,19 +130,23 @@
   transition: opacity 160ms var(--ease);
 }
 
-// The note line is reserved (two lines where a reading can wrap), so neither
-// the visitor's time nor a reading pushes anything down.
+// Keep room for a two-line conversion without shifting the next section.
 .datum__note {
   display: flex;
   align-items: baseline;
-  gap: var(--s-4);
-  margin-top: var(--s-3);
+  gap: var(--s-2);
   min-height: 2.9em;
   font-size: var(--fs-small);
   line-height: 1.45;
   color: var(--ink-2);
 
-  @include xl { min-height: 1.45em; }
+  @include wide {
+    display: grid;
+    gap: var(--s-1);
+    align-content: center;
+    justify-items: end;
+    text-align: right;
+  }
 }
 
 /* The probe: a converter laid over the scale (datum-probe.js) ------------ */
@@ -148,7 +170,7 @@
   top: 4px;
   left: calc(var(--probe, 0) * 100%);
   width: 0;
-  height: 33px;
+  height: 24px;
   border-left: 1px solid var(--ink);
   opacity: 0;
   pointer-events: none;
@@ -201,9 +223,9 @@
   margin-left: auto;
   padding: 0 var(--s-2);
   min-height: 44px;
-  margin-block: -10px;
+  align-self: center;
   border: 1px solid var(--ink-3);
-  border-radius: 0;
+  border-radius: 6px;
   background: transparent;
   color: var(--ink);
   white-space: nowrap;

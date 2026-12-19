@@ -4,6 +4,19 @@
 // any size, except the dashed rows of holes, pins and cells, which are
 // measured in the drawing's own units so they scale with it.
 
+// The same sheet of dotted paper frames a drawing on the index, in
+// the article and in the four steps of the playbook.
+.note-card__art,
+.note__art,
+.playbook__art {
+  --paper-ink: var(--hue, var(--ink-2));
+  background:
+    radial-gradient(color-mix(in srgb, var(--paper-ink) 17%, transparent) 0.7px, transparent 0.9px) 0 0 / 14px 14px,
+    color-mix(in srgb, var(--paper-ink) 6%, var(--bg));
+  border: 1px solid color-mix(in srgb, var(--paper-ink) 17%, var(--bg));
+  border-radius: 10px;
+}
+
 .art {
   display: block;
   width: 100%;
