@@ -58,8 +58,8 @@ off), the hero and section order, the career scale, the parts key and its
 callouts, the command menu (Ctrl+K, filtering, keyboard, the section, theme,
 grid and copy commands, axe while open), the page-weight line, 44px targets, no
 layout shift when the scripts run, the theme toggle, the ink focus ring, the
-skip link, `prefers-contrast`, a scan proving red only appears on the tick and
-the current nav item, the steps on `/how-i-work/` (what each produces, the
+skip link, `prefers-contrast`, copper highlights on the tick, current nav
+item and artwork, the steps on `/how-i-work/` (what each produces, the
 hand-off links and the chips they ring, one rail from 1280px) and its print
 brief, which must fit one A4 page (saved as `how-i-work.pdf`), the notes (the
 card grid closing every row at three widths, the topic filter and its address,
@@ -89,7 +89,7 @@ a console error. For a local run against the preview, block it:
 | Script | What it does | When to run |
 |---|---|---|
 | `npm run fonts` | Subsets Instrument Sans, Fragment Mono and Instrument Serif (regular and italic), from their Fontsource packages, to Latin, writes `assets/fonts/*-v1.woff2` and their OFL notices, and generates `src/styles/_font-faces.scss` with metric-matched fallbacks. Reads Arial, Consolas and Georgia from `C:\Windows\Fonts` (or `FALLBACK_FONT_DIR`); Roboto comes from `@capsizecss/metrics` | when a font package changes |
-| `npm run brand` | Renders the favicon family (`favicon-vN.svg`, `.ico`, `apple-touch-icon-vN.png`, root `favicon.ico`), the share card `assets/og-vN.png`, and `assets/brand/linkedin-banner-vN.png` (1584×396, left side kept clear for the profile photo), `github-header-vN.png` (1280×320) and `email-signature-vN.png` (600×200 at 2×). Text is set as outlines; the datum is drawn without its red tick. Bump `V` at the top of `tools/brand.mjs` first, then the matching names in `_includes/head.html` and `_config.yml` | after changing the name, title or hero facts |
+| `npm run brand` | Renders the favicon family (`favicon-vN.svg`, `.ico`, `apple-touch-icon-vN.png`, root `favicon.ico`), the share card `assets/og-vN.png`, and `assets/brand/linkedin-banner-vN.png` (1584×396, left side kept clear for the profile photo), `github-header-vN.png` (1280×320) and `email-signature-vN.png` (600×200 at 2×). Text is set as outlines; the datum is drawn without its copper tick. Bump `V` at the top of `tools/brand.mjs` first, then the matching names in `_includes/head.html` and `_config.yml` | after changing the name, title or hero facts |
 | `npm run icons` | Writes `_includes/icon.html` from the list in `tools/icons.mjs`: the site's own 14px icons plus the ones it uses from Lucide (ISC) and Tabler Icons (MIT), both installed as dev dependencies, and copies their licences to `assets/icons/`. Every icon line is 1.5px at any size (`vector-effect: non-scaling-stroke`); sizes are the default 0.875em, `icon--md` (18px) and `icon--lg` (24px) | when adding an icon (name it in `tools/icons.mjs`, then use `{% include icon.html name="..." %}`) |
 | `npm run cards` | Renders each note's share card (the `og:image` the networks show with a link, 1200×630): its title and summary as outlines, its date and its drawing from `_includes/art/` on a framed plate, in the datum colours. Writes to the note's `image.path`; notes without one are skipped | after adding a note or changing its title, summary or drawing (bump the `-vN` in `image.path` first) |
 | `node tools/photo.mjs <photo.heic> <name> [maxWidth]` | Decodes a phone photo (HEIC too), strips metadata, writes `assets/img/<name>-{640,1280}.{webp,jpg}` | when adding a photo (keep the `.heic` source out of git; it is ignored) |
@@ -113,9 +113,10 @@ any change to a font, icon or image gets a new `-vN` name.
   names the step it feeds and is drawn as a link to that step; `gate` draws the
   go / no-go diamond on the rail after a step. Outputs are facts Rahul
   confirmed, so ask before adding one.
-- Line drawings live in `_includes/art/`, one inline SVG each: the four steps
-  (by step id), the notes (`art:` in a note's front matter: on its card, on its
-  page beside the title from 1024px, and on its share card) and the 404 page. They draw with classes from
+- Line drawings live in `_includes/art/`. The page headings use `compass.html`
+  and `field-notes.html`. Each step has a drawing named after its id. Each
+  note uses its `art:` drawing on its card, in the article and on the share
+  card. The 404 page uses `open-circuit.html`. These drawings use classes from
   `src/styles/_art.scss` (`art__key`, `art__guide`, `art__fill`, ...), never
   colours or `style`, so they follow the theme and the CSP, and they stay
   `aria-hidden`; print leaves them out. The command menu uses each note’s `icon:`.
@@ -213,10 +214,9 @@ the Kolkata time as one line in the footer.
 it and use the arrow keys (15 minutes; Page Up/Down an hour; Home/End) to read
 any Kolkata time in the visitor's own time, with the day it falls on. It is a
 `role="slider"` whose value text carries the whole reading, and it writes
-`--probe` the same way the clock writes `--now`. The probe is ink, never red.
-
-Red means "now": `check:csp` fails if `var(--accent)` styles anything but the
-tick and the current nav item, and a Playwright test scans every page for it.
+`--probe` the same way the clock writes `--now`. The probe uses ink.
+The time tick and current navigation mark use `--accent`, an alias for
+`--copper` reserved for those two elements by `check:csp`.
 
 ## Command menu and layout grid
 
@@ -241,7 +241,7 @@ A note and its card on `/notes/` or the home page share the names
 two places; `assets/js/theme.js` puts `is-vt` on the one card that
 matches, on `pageswap` on the way out and on `pagereveal` on the way back
 (`<link rel="expect">` in the head holds the first frame until the list is
-parsed). The red mark under the current nav item is `nav-mark` and travels to
+parsed). The copper mark under the current nav item is `nav-mark` and travels to
 the next item. All of it is off under `prefers-reduced-motion`, and browsers
 without cross-document transitions just load the page.
 
@@ -249,15 +249,12 @@ without cross-document transitions just load the page.
 
 `src/styles/_effects.scss` holds the layer over the datum's ink.
 
-- **Hues.** Six tokens named after the orbit's planets (`--hue-venus`,
-  `-saturn`, `-mars`, `-earth`, `-uranus`, `-neptune` in `_mixins.scss`, a
-  light and a dark value each, all at least 5:1 on the page). A `hue--<name>`
-  class sets `--hue` for whatever is inside it; components read
-  `var(--hue, var(--ink))`. The class comes from data: `hue:` in
-  `_data/fluent.yml`, `capabilities.yml` and `playbook.yml`, and a topic's hue
-  from `_data/topics.yml` (a note takes its first topic's). Higher contrast
-  turns the six hues back to ink. The mark, primary hero action and clock
-  use `--flare` for contrast against the dark background.
+- **Palette.** `--copper` in `_mixins.scss` highlights the current career
+  stage, About keywords, step numbers, illustrations and icons. Higher
+  contrast switches it to ink. The orbit and case diagrams keep dark
+  backgrounds in both themes. `_data/topics.yml` maps topic slugs to icon
+  names, shared by the filters in `notes.html` and the article and card
+  links in `_includes/note-tags.html`. An unmapped topic uses the hash icon.
 - **Type.** Instrument Serif sets the About line (italic), note titles and the
   large numerals. `em` and `i` stay upright; the serif is applied by the
   component rules, never by markup. Notes pages preload the roman, where a

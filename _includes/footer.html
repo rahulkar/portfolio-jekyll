@@ -13,7 +13,7 @@
         <li><a href="{{ site.credly_url }}" rel="me">{% include icon.html name="award" class="icon--md" %}<span class="links__name">Credly</span><span class="sr-only"> {{ site.credly_handle }}</span>{% include icon.html name="external" %}</a></li>
         <li><a href="{{ "/assets/rahul-kar-v3.vcf" | relative_url }}" download="rahul-kar.vcf">{% include icon.html name="contact" class="icon--md" %}<span class="links__name">vCard</span><span class="sr-only">, add to contacts</span></a></li>
       </ul>
-      <p class="contact__place">Based in Kolkata, India</p>
+      <p class="contact__place">{% include icon.html name="map-pin" %}Based in Kolkata, India</p>
     </div>
     <div class="colophon__meta">
       <p>&copy; {{ site.time | date: "%Y" }} {{ site.username }} &middot; <a href="{{ "/notes/how-this-site-is-built/" | relative_url }}">How this site is built</a> &middot; <a href="{{ "/feed.xml" | relative_url }}">Atom feed</a></p>

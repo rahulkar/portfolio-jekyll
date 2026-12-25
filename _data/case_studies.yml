@@ -24,8 +24,6 @@
     gate: 2 failed lookups
     source_icon: agent
     destination_icon: person
-    source_color: "#ff965c"
-    destination_color: "#81d6ff"
 
 - id: legacy
   tab: Legacy integration
@@ -51,8 +49,6 @@
     gate: Cached reads
     source_icon: api
     destination_icon: data
-    source_color: "#81d6ff"
-    destination_color: "#7df4cd"
 
 - id: release
   tab: Release pipeline
@@ -78,5 +74,3 @@
     gate: Test gate
     source_icon: box
     destination_icon: cloud
-    source_color: "#baa0ff"
-    destination_color: "#ff965c"

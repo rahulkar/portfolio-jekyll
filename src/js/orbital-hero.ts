@@ -108,14 +108,14 @@ export type OrbitalHero = {
 /* Real orbital elements, J2000, referred to the ecliptic. */
 
 export const SOLAR_SYSTEM: Planet[] = [
-  { name: "Mercury", a: 0.38710, e: 0.20563, i: 7.005, node: 48.331, peri: 29.125, M0: 174.796, color: "#fff0d0", size: 2.2 },
-  { name: "Venus",   a: 0.72333, e: 0.00677, i: 3.395, node: 76.680, peri: 54.853, M0: 50.115,  color: "#ffc65a", size: 3.4 },
-  { name: "Earth",   a: 1.00000, e: 0.01671, i: 0.000, node: 348.739, peri: 114.208, M0: 357.517, color: "#5fd8ff", size: 3.8, glow: 1.1 },
-  { name: "Mars",    a: 1.52371, e: 0.09339, i: 1.850, node: 49.558, peri: 286.483, M0: 19.373, color: "#ff4a32", size: 2.9 },
-  { name: "Jupiter", a: 5.20290, e: 0.04839, i: 1.303, node: 100.464, peri: 273.867, M0: 20.020, color: "#ffa62e", size: 5.4 },
-  { name: "Saturn",  a: 9.53700, e: 0.05386, i: 2.485, node: 113.665, peri: 339.392, M0: 317.020, color: "#ffd884", size: 4.8 },
-  { name: "Uranus",  a: 19.1913, e: 0.04726, i: 0.773, node: 74.006, peri: 98.999, M0: 142.238, color: "#7fe6ff", size: 4.2 },
-  { name: "Neptune", a: 30.0690, e: 0.00859, i: 1.770, node: 131.784, peri: 276.336, M0: 256.228, color: "#3f7dff", size: 4.4 },
+  { name: "Mercury", a: 0.38710, e: 0.20563, i: 7.005, node: 48.331, peri: 29.125, M0: 174.796, color: "#f3e7d8", size: 2.2 },
+  { name: "Venus",   a: 0.72333, e: 0.00677, i: 3.395, node: 76.680, peri: 54.853, M0: 50.115,  color: "#d5a27a", size: 3.4 },
+  { name: "Earth",   a: 1.00000, e: 0.01671, i: 0.000, node: 348.739, peri: 114.208, M0: 357.517, color: "#eceae4", size: 3.8, glow: 1.1 },
+  { name: "Mars",    a: 1.52371, e: 0.09339, i: 1.850, node: 49.558, peri: 286.483, M0: 19.373, color: "#e8b48c", size: 2.9 },
+  { name: "Jupiter", a: 5.20290, e: 0.04839, i: 1.303, node: 100.464, peri: 273.867, M0: 20.020, color: "#e1ab80", size: 5.4 },
+  { name: "Saturn",  a: 9.53700, e: 0.05386, i: 2.485, node: 113.665, peri: 339.392, M0: 317.020, color: "#f1d5b9", size: 4.8 },
+  { name: "Uranus",  a: 19.1913, e: 0.04726, i: 0.773, node: 74.006, peri: 98.999, M0: 142.238, color: "#c6bdb0", size: 4.2 },
+  { name: "Neptune", a: 30.0690, e: 0.00859, i: 1.770, node: 131.784, peri: 276.336, M0: 256.228, color: "#b88d6c", size: 4.4 },
 ];
 
 /** Just the four rocky ones, for a tighter frame. */
@@ -648,7 +648,7 @@ function createHero(
       let a = (0.2 + sMag[s] * 1.05) * Math.pow(dRef / P.depth, 0.8) * near * far;
       if (a <= 0.012) continue;
       a *= 0.82 + 0.18 * Math.sin(t * 9 + sPhase[s]);
-      const col = sTint[s] === 1 ? "175,205,255" : sTint[s] === 2 ? "255,214,170" : "255,255,255";
+      const col = sTint[s] === 1 ? "206,201,192" : sTint[s] === 2 ? "237,191,151" : "255,255,255";
       const size = Math.min(2.3, 0.55 + sMag[s] * 1.5 * Math.pow(dRef / P.depth, 0.5));
       ctx.fillStyle = `rgba(${col},${Math.min(1, a).toFixed(3)})`;
       if (size < 1.05) {
@@ -670,9 +670,9 @@ function createHero(
       project(-DIR.x * back, -DIR.y * back, -DIR.z * back);
       if (P.ok) {
         const grad = ctx.createLinearGradient(hx, hy, P.x, P.y);
-        grad.addColorStop(0, `rgba(255,246,214,${k})`);
-        grad.addColorStop(0.45, `rgba(255,206,110,${0.55 * k})`);
-        grad.addColorStop(1, "rgba(255,180,80,0)");
+        grad.addColorStop(0, `rgba(255,241,227,${k})`);
+        grad.addColorStop(0.45, `rgba(232,180,140,${0.55 * k})`);
+        grad.addColorStop(1, "rgba(232,180,140,0)");
         ctx.strokeStyle = grad;
         ctx.lineCap = "round";
         ctx.beginPath();

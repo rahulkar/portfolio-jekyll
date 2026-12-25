@@ -119,7 +119,6 @@
 
   a[aria-current="location"]::after {
     height: 1px;
-    background: var(--flare);
   }
 }
 
@@ -155,7 +154,7 @@
   .icon { width: 18px; height: 18px; }
 
   &[aria-pressed="true"] {
-    color: var(--flare);
+    color: var(--copper);
     background: var(--bg-inset);
 
     .icon { transform: rotate(180deg); }
@@ -304,6 +303,7 @@
 .callout:hover { @include callout-on; }
 
 .parts {
+  list-style: none;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
   gap: var(--s-1) var(--s-4);
@@ -339,7 +339,7 @@
   flex: none;
   min-width: 1.125rem;
   padding: 0 0.25rem;
-  background: var(--ink);
+  background: var(--copper);
   color: var(--on-ink);
   font-family: var(--mono);
   font-size: 0.6875rem;
@@ -422,7 +422,7 @@ $parts: cpu, rom, ram, via, nand, osc, lcd;
   // Each profile's own mark leads, a little stronger than the arrow after it.
   .icon--md {
     margin-right: 0.15rem;
-    color: var(--ink-2);
+    color: var(--copper);
   }
 }
 

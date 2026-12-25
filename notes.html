@@ -16,18 +16,19 @@ image:
 {%- assign topics = topics | uniq | sort_natural -%}
 <div class="wrap grid page notes-index">
   <header class="page__head notes-index__head">
-    <h1>Notes</h1>
+    <h1 class="page__title">Notes{% include art/field-notes.html %}</h1>
     <p class="page__lede">Field notes on software architecture, AI agents and vintage hardware.</p>
     <p class="notes-index__meta"><span>{{ notes.size }} notes</span><a class="notes-index__feed" href="{{ "/feed.xml" | relative_url }}">{% include icon.html name="feed" %}<span>Atom feed</span></a></p>
   </header>
   {%- comment -%} The topic filter needs the script (notes.js), so it starts hidden; a topic link elsewhere still lands here, on the full list. {%- endcomment %}
   <nav class="topics" aria-label="Topics" data-topics hidden>
     <ul class="topics__list" role="list">
-      <li><a class="topic" href="{{ "/notes/" | relative_url }}" data-topic="">All<span class="topic__n"><span class="sr-only">, </span>{{ notes.size }}<span class="sr-only"> notes</span></span></a></li>
+      <li><a class="topic" href="{{ "/notes/" | relative_url }}" data-topic="">{% include icon.html name="grid" %}<span class="topic__name">All</span><span class="topic__n"><span class="sr-only">, </span>{{ notes.size }}<span class="sr-only"> notes</span></span></a></li>
       {%- for t in topics %}
       {%- assign tagged = notes | where_exp: "n", "n.topics contains t" %}
       {%- assign slug = t | slugify %}
-      <li><a class="topic{% if site.data.topics[slug] %} hue--{{ site.data.topics[slug] }}{% endif %}" href="{{ "/notes/" | relative_url }}?topic={{ slug }}" data-topic="{{ slug }}">{{ t }}<span class="topic__n"><span class="sr-only">, </span>{{ tagged.size }}<span class="sr-only"> {% if tagged.size == 1 %}note{% else %}notes{% endif %}</span></span></a></li>
+      {%- assign topic_icon = site.data.topics[slug] | default: "hash" %}
+      <li><a class="topic" href="{{ "/notes/" | relative_url }}?topic={{ slug }}" data-topic="{{ slug }}">{% include icon.html name=topic_icon %}<span class="topic__name">{{ t }}</span><span class="topic__n"><span class="sr-only">, </span>{{ tagged.size }}<span class="sr-only"> {% if tagged.size == 1 %}note{% else %}notes{% endif %}</span></span></a></li>
       {%- endfor %}
     </ul>
     <p class="sr-only" role="status" data-topics-status></p>

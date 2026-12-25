@@ -3,6 +3,12 @@
 // The tab list precedes the panels for keyboard navigation. In the wide
 // layout it sits underneath the selected story, on smaller screens above it.
 .cases {
+  // The diagrams use the same dark surface in both themes, including shared SVG definitions.
+  --case-bg: #111110;
+  --case-plate: #24221f;
+  --case-source: #c9c5bc;
+  --case-destination: #{$copper-dark};
+  --case-light: #f6f1e8;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   padding-top: var(--section-space);
@@ -59,7 +65,7 @@
         position: absolute;
         inset: -1px 0 auto;
         height: 2px;
-        background: var(--flare);
+        background: var(--copper);
         transform-origin: left;
         transform: scaleX(0);
         transition: transform var(--dur-2) var(--ease);
@@ -67,9 +73,9 @@
 
       &:hover, &[aria-selected="true"] { color: var(--ink); }
       &[aria-selected="true"]::before { transform: scaleX(1); }
-      &[aria-selected="true"] .cases__number { color: var(--hue-mars); }
-      &[aria-selected="true"] svg { transform: rotate(-90deg); color: var(--flare); }
-      &[aria-selected="false"]:hover svg { transform: translateX(3px); color: var(--flare); }
+      &[aria-selected="true"] .cases__number { color: var(--copper); }
+      &[aria-selected="true"] svg { transform: rotate(-90deg); color: var(--copper); }
+      &[aria-selected="false"]:hover svg { transform: translateX(3px); color: var(--copper); }
     }
 
     svg {
@@ -117,13 +123,13 @@
   min-height: clamp(365px, 31vw, 520px);
   overflow: hidden;
   border-radius: 12px;
-  background: #0a101a;
+  background: var(--case-bg);
 
   svg { width: 100%; }
   text {
     font: 17.5px var(--mono);
     letter-spacing: 0.4px;
-    stroke: #0d1624;
+    stroke: var(--case-bg);
     stroke-width: 4;
     paint-order: stroke;
   }
@@ -159,14 +165,14 @@
   color: var(--ink-2);
 
   span { color: var(--ink-3); }
-  &::before { content: ""; height: 2px; width: 28px; background: var(--flare); }
+  &::before { content: ""; height: 2px; width: 28px; background: var(--copper); }
 }
 
 .case-title {
   font: 400 clamp(2.875rem, 4.7vw, 5rem)/0.99 var(--serif);
   letter-spacing: -0.023em;
   margin: 18px 0 20px;
-  i { font-weight: 400; font-style: italic; }
+  i { font-weight: 400; font-style: italic; color: var(--copper); }
   &--long { font-size: clamp(2.5625rem, 4.2vw, 4.5rem); }
 }
 
@@ -185,7 +191,7 @@
     white-space: nowrap;
 
     span { color: var(--ink-3); }
-    svg { color: var(--flare); width: 1.02em; }
+    svg { color: var(--copper); width: 1.02em; }
   }
 
   &__metric {
@@ -229,7 +235,7 @@ html:has(.case-dialog[open]) { overflow: hidden; }
   color: var(--ink);
   overscroll-behavior: contain;
 
-  &::backdrop { background: rgba(4, 9, 16, 0.6); backdrop-filter: blur(5px); }
+  &::backdrop { background: rgba(18, 18, 17, 0.6); backdrop-filter: blur(5px); }
   &__head {
     display: flex;
     align-items: center;
@@ -262,7 +268,15 @@ html:has(.case-dialog[open]) { overflow: hidden; }
 
 .case-story {
   > p { font-size: 1.0625rem; line-height: 1.55; color: var(--ink-2); }
-  > h3 { font-size: 1.25rem; margin: 22px 0 5px; }
+  > h3 {
+    display: flex;
+    align-items: baseline;
+    gap: var(--s-2);
+    font-size: 1.25rem;
+    margin: 22px 0 5px;
+
+    .icon { align-self: flex-start; margin-top: 0.2em; color: var(--copper); }
+  }
   details &__intro { display: none; }
 }
 

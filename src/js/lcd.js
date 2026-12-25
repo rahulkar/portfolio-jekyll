@@ -83,9 +83,9 @@ export function initLcd(doc) {
   if (!ctx) return;
 
   var look = window.getComputedStyle(canvas);
-  var bg = look.getPropertyValue("--lcd-bg").trim() || "#9CBF2A";
-  var on = look.getPropertyValue("--lcd-on").trim() || "#1B2A0A";
-  var off = look.getPropertyValue("--lcd-off").trim() || "rgba(27,42,10,0.1)";
+  var bg = look.getPropertyValue("--lcd-bg").trim() || "#E8B48C";
+  var on = look.getPropertyValue("--lcd-on").trim() || "#211C17";
+  var off = look.getPropertyValue("--lcd-off").trim() || "rgba(33,28,23,0.1)";
   var still = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var board = [centre("6502 SBC"), "www.rahulkar.com"];
   var weight = "";

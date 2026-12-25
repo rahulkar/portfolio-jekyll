@@ -53,6 +53,14 @@ const PACK = {
   megaphone: "megaphone",
   "circuit-board": "circuit-board",
   orbit: "orbit",
+  // Case study reader
+  "scan-search": "scan-search",
+  route: "route",
+  scale: "scale",
+  "chart-no-axes-combined": "chart-no-axes-combined",
+  // Topic filters and article tags
+  monitor: "monitor",
+  globe: "globe",
   // Notes (the `icon` in each note's front matter)
   microchip: "microchip",
   "code-xml": "code-xml",
@@ -67,6 +75,7 @@ const PACK = {
   reddit: "tabler:brand-reddit",
   whatsapp: "tabler:brand-whatsapp",
   // Profiles
+  "map-pin": "map-pin",
   github: "tabler:brand-github",
   linkedin: "tabler:brand-linkedin",
   award: "award",

@@ -1,7 +1,5 @@
-// Line art (_includes/art/): technical drawings in the page's own colours, so
-// they follow the theme. Lines are ink-2, emphasis ink, guides ink-3; fills
-// are the page and its inset; emphasis may take a hue, never the accent. Strokes keep their weight at
-// any size, except the dashed rows of holes, pins and cells, which are
+// Technical drawings use copper for emphasis and warm greys for guides.
+// Strokes keep their weight at any size, except the dashed rows of holes, pins and cells, which are
 // measured in the drawing's own units so they scale with it.
 
 // The same sheet of dotted paper frames a drawing on the index, in
@@ -9,11 +7,10 @@
 .note-card__art,
 .note__art,
 .playbook__art {
-  --paper-ink: var(--hue, var(--ink-2));
   background:
-    radial-gradient(color-mix(in srgb, var(--paper-ink) 17%, transparent) 0.7px, transparent 0.9px) 0 0 / 14px 14px,
-    color-mix(in srgb, var(--paper-ink) 6%, var(--bg));
-  border: 1px solid color-mix(in srgb, var(--paper-ink) 17%, var(--bg));
+    radial-gradient(color-mix(in srgb, var(--copper) 17%, transparent) 0.7px, transparent 0.9px) 0 0 / 14px 14px,
+    color-mix(in srgb, var(--copper) 6%, var(--bg));
+  border: 1px solid color-mix(in srgb, var(--copper) 17%, var(--bg));
   border-radius: 10px;
 }
 
@@ -31,9 +28,8 @@
   * { vector-effect: non-scaling-stroke; }
 }
 
-// Emphasis lines take the hue of whatever the drawing belongs to (a step, a
-// note's topic), and ink where there is none.
-.art__key { stroke: var(--hue, var(--ink)); }
+.art__key,
+.art__wire { stroke: var(--copper); }
 
 .art__guide {
   stroke: var(--ink-3);

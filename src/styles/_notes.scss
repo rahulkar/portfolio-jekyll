@@ -27,6 +27,8 @@
   align-items: center;
   gap: var(--s-2);
 
+  @include narrow { grid-template-columns: 1fr; }
+
   .page__lede {
     grid-column: 1 / -1;
     grid-row: 2;
@@ -63,7 +65,7 @@
   gap: var(--s-2);
   min-height: 44px;
 
-  .icon { color: var(--ink-3); }
+  .icon { color: var(--copper); }
 }
 
 // One scrollable line on narrow screens. Leave room for the focus outline
@@ -91,9 +93,9 @@
 .topic {
   display: inline-flex;
   align-items: center;
-  gap: var(--s-3);
+  gap: var(--s-2);
   min-height: 44px;
-  padding: 0 var(--s-4);
+  padding: 0 var(--s-3);
   border: 1px solid var(--rule);
   border-radius: 2rem;
   color: var(--ink);
@@ -119,24 +121,9 @@
   .topic[aria-current] & { color: var(--on-ink); }
 }
 
-// Topic markers connect the filters and the article tags.
-.topic[class*="hue--"]::before,
-.tag[class*="hue--"]::before {
-  content: "";
-  flex: none;
-  width: 0.375rem;
-  height: 0.375rem;
-  border-radius: 50%;
-  background: var(--hue);
-}
-
-.topic[class*="hue--"] {
-  gap: var(--s-2);
-
-  > .topic__n { margin-left: var(--s-1); }
-}
-
-.tag[class*="hue--"]::before { margin-right: 0.375rem; }
+// Each topic keeps the same symbol in the filter, cards and articles.
+.topic .icon, .tag .icon { color: var(--copper); width: 1rem; height: 1rem; }
+.topic[aria-current] .icon { color: inherit; }
 
 /* Index: the grid of cards ------------------------------------------------ */
 
@@ -221,7 +208,7 @@
 }
 
 .note-card__inner:hover {
-  .note-card__art { border-color: var(--hue, var(--ink-3)); }
+  .note-card__art { border-color: var(--copper); }
   .note-card__link { @include draw-line-on; }
 }
 
@@ -270,6 +257,7 @@
 
 .tag {
   @include label;
+  gap: 0.375rem;
   display: inline-flex;
   align-items: center;
   min-height: 1.875rem;
@@ -284,7 +272,7 @@
   @media (pointer: coarse) { min-height: 44px; }
 
   &:hover {
-    border-color: var(--hue, var(--ink-3));
+    border-color: var(--copper);
     background: var(--bg-inset);
     color: var(--ink);
   }
@@ -444,7 +432,7 @@
     left: 0;
     z-index: 6;
     height: 2px;
-    background: var(--ink);
+    background: var(--copper);
     transform-origin: 0 50%;
     animation: note-progress linear both;
     animation-timeline: scroll(root block);
@@ -490,9 +478,11 @@
     }
 
     &[aria-current] {
-      border-left-color: var(--ink);
+      border-left-color: var(--copper);
       color: var(--ink);
       font-weight: 500;
+
+      .toc__n { color: var(--copper); }
     }
   }
 }
@@ -521,7 +511,7 @@
     font-style: italic;
     font-weight: 400;
     letter-spacing: 0;
-    color: var(--hue, var(--ink-3));
+    color: var(--copper);
   }
 }
 

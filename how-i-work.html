@@ -13,7 +13,7 @@ image:
 {%- assign steps = site.data.playbook -%}
 <div class="wrap grid page approach">
   <header class="page__head approach__head">
-    <h1>How I work</h1>
+    <h1 class="page__title">How I work{% include art/compass.html %}</h1>
     <p class="page__lede">I test the riskiest assumption first, then plan the path to production.</p>
     {% include book-cta.html %}
     <p class="print-only">Rahul Kar &middot; Enterprise Solution Architect &amp; Technology Lead &middot; {{ site.email }} &middot; www.rahulkar.com/how-i-work/</p>
@@ -21,7 +21,7 @@ image:
 
   <ol class="playbook" role="list">
     {%- for step in steps %}
-    <li class="playbook__stage hue--{{ step.hue }}{% if step.gate %} has-gate{% endif %}" id="{{ step.id }}">
+    <li class="playbook__stage{% if step.gate %} has-gate{% endif %}" id="{{ step.id }}">
       <h2>{{ step.name }}</h2>
       <p class="playbook__summary">{{ step.summary }}</p>
       <div class="playbook__art">{% include art/{{ step.id }}.html %}</div>

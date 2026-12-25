@@ -10,7 +10,7 @@
 
 .hero__title {
   @include label;
-  color: var(--flare);
+  color: var(--copper);
 
   @include narrow {
     font-size: 0.6875rem;
@@ -50,7 +50,7 @@
     height: 0.091em;
     margin-left: 0.06em;
     border-radius: 50%;
-    background: var(--flare);
+    background: var(--copper);
   }
 }
 
@@ -76,7 +76,7 @@
   margin-top: 2.125rem;
 
   .button {
-    background: var(--flare);
+    background: var(--copper);
     .icon { transform: rotate(-45deg); }
     &:hover { background: var(--ink); }
   }
@@ -86,7 +86,7 @@
     padding-inline: var(--s-5);
     gap: 1.25rem;
     min-height: 52px;
-    border: 1px solid #717885;
+    border: 1px solid var(--ink-3);
     border-radius: 7px;
     font-size: 1rem;
     font-weight: 600;
@@ -126,16 +126,21 @@
 }
 
 .contact__place {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
   font-size: var(--fs-small);
   color: var(--ink-2);
+
+  .icon { color: var(--copper); }
 }
 
 /* Home: background, a career scale --------------------------------------- */
 
-// The groups in career order on one rail, like the datum's scale: down the
-// left edge on narrower screens, across the top from 1280px. Each node is an
-// square in its stage's hue; the last, now, is filled. Never the accent.
+// The rail runs down the left edge on narrower screens and across the top
+// from 1280px. The last square is filled.
 .career {
+  --stage-ink: var(--ink-2);
   display: grid;
 
   @include xl {
@@ -182,11 +187,12 @@
     left: 0;
     width: 7px;
     height: 7px;
-    border: 1px solid var(--hue, var(--ink));
+    border: 1px solid var(--stage-ink);
     background: var(--bg);
   }
 
-  &.is-now::after { background: var(--hue, var(--ink)); }
+  &.is-now { --stage-ink: var(--copper); }
+  &.is-now::after { background: var(--stage-ink); }
 
   &:last-child {
     padding-bottom: 0;
@@ -229,7 +235,7 @@
   @include label;
   display: flex;
   gap: var(--s-2);
-  color: var(--ink-3);
+  color: var(--stage-ink);
 
   @include mid {
     flex-direction: column;
@@ -244,17 +250,14 @@
   }
 }
 
-// The stage's number, large, in the serif italic and the stage's hue.
+// The stage's number, large, in the serif italic.
 .career__index > [aria-hidden] {
   font-family: var(--serif);
   font-size: 1.75rem;
   font-style: italic;
   line-height: 0.8;
   letter-spacing: 0;
-  color: var(--hue, var(--ink-3));
 }
-
-.career__now { color: var(--ink); }
 
 // Each group's icon hangs beside its name, centred on the first line.
 .career__stage > h3 {
@@ -263,7 +266,7 @@
 
   > .icon {
     margin-top: calc((1.3em - 1.125rem) / 2);
-    color: var(--hue, var(--ink-2));
+    color: var(--stage-ink);
   }
 }
 
@@ -288,8 +291,7 @@
   @include wide { @include cols(4, 8); }
 }
 
-// Rahul's own line, large, in the serif italic, across the section; each of
-// its six words is set in its hue (the same hues as the icons below it).
+// The six highlighted words match the icons below.
 .about__lead {
   font-family: var(--serif);
   font-size: clamp(2rem, 1.3333rem + 2.963vw, 4rem); // 32 -> 64
@@ -299,7 +301,7 @@
   letter-spacing: -0.01em;
   text-wrap: balance;
 
-  > span { color: var(--hue, inherit); }
+  > span { color: var(--copper); }
 }
 
 @include wide {
@@ -332,7 +334,7 @@
     color: var(--ink-2);
   }
 
-  .icon { color: var(--hue, var(--ink)); }
+  .icon { color: var(--copper); }
 }
 
 .about .figure {
@@ -356,8 +358,23 @@
   display: grid;
   gap: var(--s-5);
 
-  h1 {
+  h1:not(.page__title) {
     @include wide { max-width: calc(10 / 12 * 100%); }
+  }
+}
+
+.page__title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+
+  .art {
+    min-width: 0;
+    width: min(30%, 12rem);
+    margin-right: 4%;
+
+    @include narrow { margin: 0; width: min(27%, 7rem); }
   }
 }
 
@@ -395,12 +412,12 @@
 }
 
 // The steps on one rail, like the career scale on the home page. Each step
-// opens with an ink chip carrying its number, and the diamond after Prototype
+// opens with a copper chip carrying its number, and the diamond after Prototype
 // is its go / no-go decision. Below 1280px the rail runs down the left edge and
 // each step is a row on the page grid: name, summary and drawing on the left
 // half, what it produces on the right. From 1280px the steps stand side by side
 // on the rail, three columns each, and subgrid rows line up their summaries,
-// drawings and lists. Each chip takes its step's hue; never the accent.
+// drawings and lists.
 $chip: 1.75rem;    // the number chip's width; the rail runs down its middle
 $chip-h: 1.375rem;
 
@@ -520,7 +537,7 @@ $chip-h: 1.375rem;
   left: 0;
   min-width: $chip;
   padding: 0 0.25rem;
-  background: var(--hue, var(--ink));
+  background: var(--copper);
   color: var(--on-ink);
   font-family: var(--mono);
   font-size: 0.75rem;
@@ -627,7 +644,7 @@ $chip-h: 1.375rem;
     position: absolute;
     top: calc(var(--out-pad) + (1.6em - 1.125rem) / 2);
     left: 0;
-    color: var(--hue, var(--ink-2));
+    color: var(--copper);
   }
 }
 
@@ -722,7 +739,7 @@ $chip-h: 1.375rem;
 
 .error__code {
   @include label;
-  color: var(--ink-3);
+  color: var(--copper);
 }
 
 .error__meta {

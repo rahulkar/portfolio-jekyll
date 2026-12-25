@@ -90,8 +90,8 @@ if (existsSync("assets/css")) {
   }
 }
 
-// Design guard: red means "now". The accent may only style the datum's tick
-// and the current-page nav item, and its hex values may only define --accent.
+// The time tick and current page share the --accent alias. All other
+// highlights use --copper directly. Prevent the old red from returning.
 const mainCss = "assets/css/main.css";
 if (existsSync(mainCss)) {
   const css = readFileSync(mainCss, "utf8");
@@ -102,10 +102,7 @@ if (existsSync(mainCss)) {
       if (!ALLOWED.test(sel)) report(mainCss, 0, `accent used outside the now-tick and current nav: ${sel.trim()}`);
     }
   }
-  for (const m of css.matchAll(/#(c42b1c|ee5a3f)\b/gi)) {
-    const before = css.slice(Math.max(0, m.index - 12), m.index);
-    if (!/--accent:\s*$/.test(before)) report(mainCss, 0, `accent hex ${m[0]} used outside an --accent declaration`);
-  }
+  scan(mainCss, css, /#(c42b1c|ee5a3f)\b/gi, "legacy red in stylesheet");
 }
 
 // Runtime: the scripts must never write inline styles or raw HTML strings.

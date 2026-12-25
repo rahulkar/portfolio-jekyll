@@ -1,15 +1,4 @@
-// The colour and light layer over the datum's ink: the orbit's hues carried
-// down the page, pressed states, frosted glass and motion controls.
 @use "mixins" as *;
-
-/* Hues -------------------------------------------------------------------- */
-
-// A hue class names one of the planet colours for everything inside it.
-@each $hue in (venus, saturn, mars, earth, uranus, neptune) {
-  .hue--#{$hue} {
-    --hue: var(--hue-#{$hue});
-  }
-}
 
 /* Pressed states ---------------------------------------------------------- */
 
@@ -75,7 +64,7 @@ html.js:not(.is-past-stage) .has-stage .site-header {
 
 /* The footer's orbit ------------------------------------------------------- */
 
-// Three planets on tilted rings round a sun, in the hues of the big one. Like
+// Three planets on tilted rings round a sun, matching the hero orbit. Like
 // the hero's orbit it turns by itself, but only while it is on screen
 // (orbit-mini.js), and never under reduced motion.
 .orbit-mini {
@@ -104,9 +93,9 @@ html.js:not(.is-past-stage) .has-stage .site-header {
   stroke-linecap: round;
 }
 
-.orbit-mini__planet--a { stroke: var(--hue-venus); }
-.orbit-mini__planet--b { stroke: var(--hue-earth); }
-.orbit-mini__planet--c { stroke: var(--hue-neptune); }
+.orbit-mini__planet--a { stroke: var(--copper); }
+.orbit-mini__planet--b { stroke: var(--ink-2); }
+.orbit-mini__planet--c { stroke: var(--copper); }
 
 .orbit-mini__turn {
   animation: orbit-mini-turn linear infinite paused;
@@ -233,13 +222,13 @@ html.js:not(.is-past-stage) .has-stage .site-header {
 
 /* The footer's readout ----------------------------------------------------- */
 
-// A character LCD like the one on the 6502 board: dark dots on a yellow-green
+// A character LCD like the one on the 6502 board: dark dots on a copper
 // backlight, in a black bezel, the same in both themes (lcd.js draws it and
 // reads these three colours). The dots are sized in px, so the box is too.
 .lcd {
-  --lcd-bg: #9CBF2A;
-  --lcd-on: #1B2A0A;
-  --lcd-off: rgba(27, 42, 10, 0.1);
+  --lcd-bg: #{$copper-dark};
+  --lcd-on: #211C17;
+  --lcd-off: rgba(33, 28, 23, 0.1);
   box-sizing: content-box;
   flex: none;
   width: 287px;
@@ -279,7 +268,7 @@ html.js:not(.is-past-stage) .has-stage .site-header {
 /* Modes ------------------------------------------------------------------- */
 
 // Higher contrast: the header is solid and the name rests at its usual
-// display weight. (The hues and glows already give way to ink through the
+// display weight. (Copper already gives way to ink through the
 // more-contrast tokens.)
 @media (prefers-contrast: more) {
   .site-header,

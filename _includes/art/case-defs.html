@@ -4,27 +4,27 @@
     <filter id="case-soft" x="-100%" y="-100%" width="300%" height="300%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="5"/></filter>
     <filter id="case-mist" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="22"/></filter>
     <pattern id="case-mesh" patternUnits="userSpaceOnUse" width="65" height="34">
-      <path d="M0 0L65 34M0 34L65 0" stroke="#b6d4fa" stroke-width=".6" opacity=".12"/>
-      <circle cx="32.5" cy="17" r=".95" fill="#abbfd8" opacity=".4"/>
+      <path d="M0 0L65 34M0 34L65 0" stroke="var(--case-source)" stroke-width=".6" opacity=".12"/>
+      <circle cx="32.5" cy="17" r=".95" fill="var(--case-source)" opacity=".4"/>
     </pattern>
-    <radialGradient id="case-night"><stop stop-color="#16243a"/><stop offset="1" stop-color="#0a121f"/></radialGradient>
+    <radialGradient id="case-night"><stop stop-color="var(--case-plate)"/><stop offset="1" stop-color="var(--case-bg)"/></radialGradient>
     <radialGradient id="case-fade">
-      <stop stop-color="#0a101a" stop-opacity="0"/>
-      <stop offset=".65" stop-color="#0a101a" stop-opacity=".18"/>
-      <stop offset="1" stop-color="#0a101a"/>
+      <stop stop-color="var(--case-bg)" stop-opacity="0"/>
+      <stop offset=".65" stop-color="var(--case-bg)" stop-opacity=".18"/>
+      <stop offset="1" stop-color="var(--case-bg)"/>
     </radialGradient>
     <g id="case-sky">
       <path fill="url(#case-night)" d="M0 0h760v450H0z"/>
       <path fill="url(#case-mesh)" d="M0 0h760v450H0z"/>
       <path fill="url(#case-fade)" d="M0 0h760v450H0z"/>
-      <g stroke="#ecf2ff" stroke-linecap="round">
+      <g stroke="var(--case-light)" stroke-linecap="round">
         <path stroke-width="0.7" opacity="0.3" d="M10.9 125.9h.05M285.0 400.0h.05M229.2 162.1h.05M637.8 231.1h.05M126.2 55.4h.05M341.0 148.4h.05M621.9 181.0h.05M30.8 437.7h.05M561.2 109.7h.05M701.3 224.1h.05M471.6 241.5h.05M589.1 162.4h.05M262.1 364.9h.05M149.7 412.6h.05M353.5 213.2h.05M457.2 358.0h.05M123.9 131.8h.05M94.2 58.9h.05M199.3 417.5h.05M121.7 357.3h.05M80.7 62.8h.05M560.8 377.3h.05M325.8 47.2h.05M362.6 142.6h.05M439.7 134.2h.05M429.6 43.1h.05M725.8 292.9h.05M733.9 202.1h.05M642.7 196.2h.05M250.8 13.9h.05M331.1 93.9h.05M607.6 362.7h.05M178.7 432.8h.05M555.8 51.9h.05M692.7 230.9h.05M26.9 193.5h.05M38.2 10.3h.05M313.0 341.7h.05M571.2 222.6h.05M443.0 325.5h.05M693.6 149.6h.05M452.4 9.8h.05M572.3 58.0h.05M232.9 223.3h.05M321.4 57.1h.05M355.0 421.9h.05M55.4 278.8h.05M297.6 180.8h.05M424.7 138.1h.05M287.9 323.0h.05M567.0 65.1h.05M33.5 351.5h.05M37.0 257.2h.05M694.7 328.6h.05M367.0 407.8h.05M305.9 340.2h.05M416.5 344.3h.05M192.5 153.5h.05M460.9 121.4h.05M120.3 363.5h.05M486.2 117.2h.05M353.8 129.9h.05M457.5 112.5h.05M678.3 163.3h.05M556.8 163.5h.05M660.7 82.3h.05M123.3 193.8h.05M563.2 365.4h.05M296.6 136.1h.05M392.1 282.0h.05M680.8 266.0h.05M290.8 218.9h.05M622.5 17.8h.05"/>
         <path stroke-width="1.15" opacity="0.45" d="M708.4 367.3h.05M232.6 226.3h.05M130.5 351.8h.05M701.1 167.6h.05M413.6 262.5h.05M413.3 383.8h.05M506.6 440.0h.05M656.5 269.7h.05M400.7 440.5h.05M239.9 113.7h.05M361.0 425.6h.05M405.6 403.0h.05M349.1 423.5h.05M418.4 374.2h.05M623.8 179.1h.05M474.0 65.8h.05M430.3 329.5h.05M751.6 429.7h.05M650.3 408.3h.05M382.1 27.2h.05M679.0 25.1h.05M611.1 236.7h.05M574.4 165.3h.05M484.4 322.7h.05M51.2 221.1h.05M40.6 438.9h.05M335.4 394.2h.05M249.7 384.9h.05M355.3 22.4h.05M417.5 131.6h.05M419.6 149.8h.05M552.1 246.4h.05M375.2 424.5h.05M381.0 378.4h.05M275.2 405.1h.05M20.5 216.6h.05M467.1 399.8h.05M261.1 22.5h.05M197.1 400.3h.05M88.1 103.6h.05M534.2 267.1h.05M412.5 299.6h.05M164.1 358.6h.05M273.9 193.3h.05M683.6 104.4h.05M150.9 269.5h.05M216.6 168.3h.05M574.4 424.5h.05M445.2 163.2h.05M667.3 286.1h.05M747.7 346.2h.05M187.4 67.7h.05M548.1 258.2h.05M188.9 409.7h.05M627.1 347.8h.05M298.3 346.4h.05M749.5 412.5h.05M570.5 268.9h.05M270.8 376.3h.05M723.3 266.1h.05M127.5 98.1h.05M125.8 319.7h.05M537.7 194.5h.05M288.1 415.0h.05"/>
         <path stroke-width="1.6" opacity="0.55" d="M531.3 234.4h.05M610.3 305.4h.05M493.3 180.6h.05M360.9 390.0h.05M166.7 242.8h.05M349.2 354.8h.05M197.5 369.2h.05M290.7 217.6h.05M611.3 22.1h.05M258.9 422.6h.05M264.6 215.7h.05M243.8 387.9h.05M747.0 389.6h.05M175.3 93.2h.05M175.5 56.8h.05M609.0 392.3h.05M60.4 302.6h.05M239.1 135.9h.05M573.7 62.2h.05M440.2 410.1h.05M184.8 131.5h.05M632.4 113.0h.05M542.1 416.3h.05M189.6 278.0h.05M365.2 135.6h.05M392.4 120.2h.05M258.4 68.0h.05M586.0 377.2h.05M110.3 325.9h.05M614.7 352.3h.05M572.9 345.5h.05M477.3 291.9h.05M250.3 244.1h.05"/>
         <path stroke-width="2" opacity="0.72" d="M128.4 242.0h.05M78.5 437.9h.05M388.0 130.1h.05M177.0 436.9h.05M314.4 230.1h.05M448.9 221.7h.05M101.9 93.4h.05M753.4 272.4h.05M708.9 258.4h.05M508.9 433.8h.05M324.2 76.4h.05M106.7 29.6h.05M5.8 440.3h.05M156.9 324.3h.05M625.6 269.8h.05"/>
       </g>
-      <path stroke="#92a2b8" opacity=".68" d="M20 25h10m-5-5v10M730 25h10m-5-5v10M20 425h10m-5-5v10M730 425h10m-5-5v10"/>
-      <g stroke="#768fae" opacity=".18">
+      <path stroke="var(--case-source)" opacity=".68" d="M20 25h10m-5-5v10M730 25h10m-5-5v10M20 425h10m-5-5v10M730 425h10m-5-5v10"/>
+      <g stroke="var(--case-source)" opacity=".18">
         <path d="M-38 123L611 463M165 -10L800 322M-50 224L473 -50M217 480L887 130"/>
         <path stroke-dasharray="3 7" d="M40 472L815 66M-20 297L596 -24M-22 -38L817 401"/>
       </g>

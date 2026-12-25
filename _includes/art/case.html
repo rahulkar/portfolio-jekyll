@@ -4,14 +4,14 @@
   <svg viewBox="0 0 760 450" width="760" height="450" fill="none" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" focusable="false">
     <defs>
       <linearGradient id="{{ key }}-route">
-        <stop stop-color="{{ drawing.source_color }}"/>
-        <stop offset="1" stop-color="{{ drawing.destination_color }}"/>
+        <stop stop-color="var(--case-source)"/>
+        <stop offset="1" stop-color="var(--case-destination)"/>
       </linearGradient>
       <path id="{{ key }}-in" d="M-8 337 170 244M243 166 322 207Q332 212 343 206L380 187Q391 181 403 187L425 199V206"/>
       <path id="{{ key }}-out" d="M435 211 505 174 552 199 688 128 771 171"/>
     </defs>
     <use href="#case-sky"/>
-    <g color="{{ drawing.source_color }}">
+    <g color="var(--case-source)">
       <path stroke="currentColor" opacity=".24" d="M-8 365 218 247 402 344 638 221 779 295"/>
       <path stroke="currentColor" stroke-width="1.3" stroke-dasharray="4 6" opacity=".62" d="M-8 347 181 248M570 184 773 78"/>
       <path stroke="currentColor" opacity=".4" d="M310 182 339 197 378 177Q390 171 403 177L435 194"/>
@@ -34,7 +34,7 @@
       <use href="#case-light" x="65" y="265"/><use href="#case-light" x="92" y="295"/><use href="#case-light" x="119" y="325"/>
       {% endcase %}
     </g>
-    <g color="{{ drawing.destination_color }}">
+    <g color="var(--case-destination)">
       <path d="M-20 34 156 126 265 69 339 108 519 14M190 465 404 353 478 391 656 298 765 355" stroke="currentColor" opacity=".28"/>
       <use href="#{{ key }}-out" stroke="currentColor" stroke-width="4.4" opacity=".7" filter="url(#case-soft)"/>
       <use href="#{{ key }}-out" stroke="currentColor" stroke-width="1.9"/>
@@ -42,10 +42,10 @@
       <use href="#case-light" x="685" y="130"/><use href="#case-light" x="710" y="172"/>
     </g>
 
-    {% include art/case-stack.html at="218 198" id=key icon=drawing.source_icon color=drawing.source_color %}
-    {% include art/case-stack.html at="559 146" id=key icon=drawing.destination_icon color=drawing.destination_color %}
+    {% include art/case-stack.html at="218 198" id=key icon=drawing.source_icon color="var(--case-source)" %}
+    {% include art/case-stack.html at="559 146" id=key icon=drawing.destination_icon color="var(--case-destination)" %}
 
-    <g color="{{ drawing.source_color }}">
+    <g color="var(--case-source)">
       <path id="{{ key }}-left" stroke="currentColor" d="M276 267 310 285Q323 292 336 285L410 246" stroke-width="2.1"/>
       <use href="#{{ key }}-left" opacity=".7" filter="url(#case-soft)"/>
       <use href="#case-light" x="354" y="275"/>
@@ -54,7 +54,7 @@
       <text x="86" y="83" fill="currentColor">{{ drawing.source | escape }}</text>
       <circle class="case-signal case-signal--in" r="4" fill="white"/>
     </g>
-    <g color="{{ drawing.destination_color }}">
+    <g color="var(--case-destination)">
       <path id="{{ key }}-right" stroke="currentColor" d="M447 236 486 256Q496 262 508 256L578 219" stroke-width="2.2"/>
       <use href="#{{ key }}-right" opacity=".7" filter="url(#case-soft)"/>
       <use href="#case-light" x="520" y="250"/>
@@ -64,21 +64,21 @@
       <circle class="case-signal case-signal--out" r="4" fill="white"/>
     </g>
     <g stroke="url(#{{ key }}-route)">
-      <path d="M387 225l38 -20 38 20v11l-38 20-38-20Z" fill="#12233b" stroke-width="1.3"/>
-      <path d="M387 225l38 -20 38 20-38 20Z" fill="#182b40" stroke-width="2"/>
+      <path d="M387 225l38 -20 38 20v11l-38 20-38-20Z" fill="var(--case-bg)" stroke-width="1.3"/>
+      <path d="M387 225l38 -20 38 20-38 20Z" fill="var(--case-plate)" stroke-width="2"/>
     </g>
     <path d="M408 225l17 -9 17 9-17 9Z" fill="url(#{{ key }}-route)" filter="url(#case-soft)"/>
-    <path d="M413 225l12 -6 12 6-12 6Z" fill="#fff6ea"/>
+    <path d="M413 225l12 -6 12 6-12 6Z" fill="var(--case-light)"/>
     {% assign tip = 270 %}
     {% if key == "legacy" %}
-    <g stroke="{{ drawing.destination_color }}" fill="#10293a">
+    <g stroke="var(--case-destination)" fill="var(--case-bg)">
       <ellipse cx="425" cy="261" rx="29" ry="12"/>
       <path d="M396 261v19a29 12 0 0 0 58 0v-19a29 12 0 0 1-58 0ZM396 270a29 12 0 0 0 58 0"/>
     </g>
     {% assign tip = 302 %}
     {% endif %}
-    <path d="M425 {{ tip }}V317l24 24h81" stroke="#e2e9f4" opacity=".75"/>
-    <use href="#case-light" color="#e2e9f4" transform="translate(425 {{ tip }}) scale(.73)"/>
-    <text x="438" y="367" fill="#e2e9f4">{{ drawing.gate | escape }}</text>
+    <path d="M425 {{ tip }}V317l24 24h81" stroke="var(--case-light)" opacity=".75"/>
+    <use href="#case-light" color="var(--case-light)" transform="translate(425 {{ tip }}) scale(.73)"/>
+    <text x="438" y="367" fill="var(--case-light)">{{ drawing.gate | escape }}</text>
   </svg>
 </div>

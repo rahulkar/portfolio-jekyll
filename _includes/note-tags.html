@@ -1,0 +1,7 @@
+<ul class="tags" role="list" aria-label="Topics">
+  {%- for topic in include.topics %}
+  {%- assign slug = topic | slugify %}
+  {%- assign topic_icon = site.data.topics[slug] | default: "hash" %}
+  <li><a class="tag" href="{{ "/notes/" | relative_url }}?topic={{ slug }}">{% include icon.html name=topic_icon %}{{ topic }}</a></li>
+  {%- endfor %}
+</ul>

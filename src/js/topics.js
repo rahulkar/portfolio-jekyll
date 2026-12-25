@@ -47,7 +47,7 @@ export function initTopics(doc) {
     });
     reveal(link);
     if (announce && status) {
-      var name = topic ? link.firstChild.textContent.trim() : "";
+      var name = topic ? link.querySelector(".topic__name").textContent.trim() : "";
       status.textContent = (shown.length === 1 ? "1 note" : shown.length + " notes") + (name ? " on " + name : "");
     }
     return link;

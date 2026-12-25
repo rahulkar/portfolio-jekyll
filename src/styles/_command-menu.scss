@@ -184,9 +184,9 @@ kbd {
 
   &[aria-selected="true"] {
     background: var(--bg-inset);
-    box-shadow: inset 2px 0 0 var(--ink);
+    box-shadow: inset 2px 0 0 var(--copper);
 
-    > .icon { color: var(--ink); }
+    > .icon { color: var(--copper); }
   }
 
   mark {

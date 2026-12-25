@@ -22,9 +22,7 @@ layout: default
 {%- endfor -%}
 {%- endcapture -%}
 <div class="progress" aria-hidden="true"></div>
-{%- assign first = page.topics | first | slugify -%}
-{%- assign hue = site.data.topics[first] %}
-<article class="wrap grid page note{% if sections > 1 %} has-toc{% endif %}{% if hue %} hue--{{ hue }}{% endif %}">
+<article class="wrap grid page note{% if sections > 1 %} has-toc{% endif %}">
   <header class="note__head">
     <p class="note__crumb"><a href="{{ "/notes/" | relative_url }}">Notes</a></p>
     <h1>{{ page.title }}</h1>
@@ -37,7 +35,7 @@ layout: default
     {%- endif %}
     <div><dt>Reading time</dt><dd>{{ minutes }} min</dd></div>
     {%- if page.topics %}
-    <div class="note__topics"><dt>Topics</dt><dd><ul class="tags" role="list">{% for t in page.topics %}{% assign slug = t | slugify %}<li><a class="tag{% if site.data.topics[slug] %} hue--{{ site.data.topics[slug] }}{% endif %}" href="{{ "/notes/" | relative_url }}?topic={{ slug }}">{{ t }}</a></li>{% endfor %}</ul></dd></div>
+    <div class="note__topics"><dt>Topics</dt><dd>{% include note-tags.html topics=page.topics %}</dd></div>
     {%- endif %}
   </dl>
   {%- if page.art %}

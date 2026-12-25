@@ -7,7 +7,8 @@ const IGNORED = [/kaspersky/i];
 const PAGES = ["/", "/how-i-work/", "/notes/", "/notes/designing-reliable-ai-agent-loops/", "/notes/risk-first-solution-architecture/", "/notes/vintage-silicon/", "/notes/6502-on-two-breadboards/", "/notes/how-this-site-is-built/", "/404.html"];
 const SCHEMES = ["light", "dark"];
 const INK = { light: "rgb(22, 22, 21)", dark: "rgb(236, 234, 228)" };
-const ACCENT = { light: "rgb(196, 43, 28)", dark: "rgb(238, 90, 63)" };
+const COPPER = { light: "rgb(138, 85, 50)", dark: "rgb(232, 180, 140)" };
+const LEGACY_RED = { light: "rgb(196, 43, 28)", dark: "rgb(238, 90, 63)" };
 const REDIRECTS = [
   ["/scribbles/", "/notes/"],
   ["/scribbles/6502-on-two-breadboards/", "/notes/6502-on-two-breadboards/"],
@@ -143,7 +144,7 @@ test.describe("datum for a visitor in London", () => {
     await expect(slider).toHaveAttribute("aria-valuenow", "75");
     await page.keyboard.press("End");
     await expect(slider).toHaveAttribute("aria-valuenow", "1435");
-    // The red tick stays put while the ink probe moves. The scale sits on the
+    // The copper tick stays put while the ink probe moves. The scale sits on the
     // dark orbit stage, so its ink is the dark theme's in both page themes.
     await expect(page.locator(".datum__tick")).toBeVisible();
     expect(await page.locator(".datum__probe").evaluate((el) => getComputedStyle(el).borderLeftColor)).toBe(INK.dark);
@@ -362,6 +363,7 @@ test.describe("case studies", () => {
       await expect(reader).toHaveAccessibleName(title);
       await expect(reader.locator(".cases__sample")).toBeVisible();
       await expect(reader.locator(".case-result strong")).toHaveText(result);
+      await expect(reader.locator(".case-story > h3 > svg.icon")).toHaveCount(4);
       await expect(reader.getByText("How the result was measured")).toBeVisible();
       if (slug === "legacy") await page.keyboard.press("Escape");
       else await reader.getByRole("button", { name: "Close case study" }).click();
@@ -453,16 +455,18 @@ test.describe("theme, focus and skip link", () => {
     expect(await ink3()).toBe("#A9A79F");
   });
 
-  // Red means "now": at rest, nothing but the tick and the current nav item is red.
   for (const [path, scheme] of [["/", "light"], ["/how-i-work/", "light"], ["/", "dark"], ["/notes/how-this-site-is-built/", "dark"]]) {
-    test(`red only on the tick and current nav (${path}, ${scheme})`, async ({ page }, testInfo) => {
+    test(`the current marker is copper and the old red is gone (${path}, ${scheme})`, async ({ page }, testInfo) => {
       onlyDesktop(testInfo);
       await openPage(page, path, scheme);
+      if (path === "/") {
+        await expect(page.locator(".datum__tick")).toHaveCSS("border-left-color", COPPER.dark);
+      } else {
+        expect(await page.locator(".site-nav a[aria-current]").evaluate((el) => getComputedStyle(el, "::after").backgroundColor)).toBe(COPPER[scheme]);
+      }
       const hits = await page.evaluate((accent) => {
         const out = [];
-        const exempt = (el) => el.matches(".datum__tick, .site-nav a[aria-current]");
         for (const el of document.querySelectorAll("body *")) {
-          if (exempt(el)) continue;
           for (const pseudo of [null, "::before", "::after"]) {
             const s = getComputedStyle(el, pseudo);
             if (s.display === "none") continue;
@@ -479,7 +483,7 @@ test.describe("theme, focus and skip link", () => {
           }
         }
         return out;
-      }, ACCENT[scheme]);
+      }, LEGACY_RED[scheme]);
       expect(hits).toEqual([]);
     });
   }
@@ -1214,30 +1218,44 @@ test.describe("home hero orbit", () => {
 });
 
 test.describe("colour, type and light", () => {
-  test("the About line keeps its words, set in the serif italic with a hue on each of the six", async ({ page }) => {
+  test("the About line keeps its six highlighted words in the serif italic", async ({ page }) => {
     await openPage(page, "/");
     await expect(page.locator(".about__lead")).toHaveText("I speak fluent geek, silicon, crypto, marketing, electronics, and space stuff.");
-    await expect(page.locator('.about__lead > span[class^="hue--"]')).toHaveText(["geek", "silicon", "crypto", "marketing", "electronics", "space"]);
+    await expect(page.locator(".about__lead > span")).toHaveText(["geek", "silicon", "crypto", "marketing", "electronics", "space"]);
     const [family, style] = await page.locator(".about__lead").evaluate((el) => [getComputedStyle(el).fontFamily, getComputedStyle(el).fontStyle]);
     expect(family).toContain("Instrument Serif");
     expect(style).toBe("italic");
     expect(await page.evaluate(() => document.fonts.load('italic 32px "Instrument Serif"').then((faces) => faces.length))).toBeGreaterThan(0);
   });
 
-  test("stages, steps, topics and notes carry their hue as a class", async ({ page }) => {
-    await openPage(page, "/");
-    await expect(page.locator('.career__stage[class*="hue--"]')).toHaveCount(4);
-    await expect(page.locator('.fluent > li[class*="hue--"]')).toHaveCount(6);
-    await expect(page.locator('#notes .note-card[class*="hue--"]')).toHaveCount(3);
-    await openPage(page, "/how-i-work/");
-    await expect(page.locator('.playbook__stage[class*="hue--"]')).toHaveCount(4);
-    await openPage(page, "/notes/");
-    await expect(page.locator('.note-card[class*="hue--"]')).toHaveCount(5);
-    await expect(page.locator('.topic[class*="hue--"]')).toHaveCount(7);
-    // A hue colours the square before a tag, and it is never the accent.
-    const dot = await page.locator(".tag").first().evaluate((el) => getComputedStyle(el, "::before").backgroundColor);
-    expect(dot).not.toBe("rgba(0, 0, 0, 0)");
-    expect([ACCENT.light, ACCENT.dark]).not.toContain(dot);
+  for (const scheme of SCHEMES) {
+    test(`only the current career stage shares the About highlights (${scheme})`, async ({ page }) => {
+      await openPage(page, "/", scheme);
+      const colors = (selector) => page.locator(selector).evaluateAll((els) => els.map((el) => getComputedStyle(el).color));
+      const [first, second, third, current] = await colors(".career__index");
+      expect([second, third]).toEqual([first, first]);
+      expect(current).not.toBe(first);
+      expect(current).toBe(COPPER[scheme]);
+      expect(await colors(".career__stage .icon")).toEqual([first, first, first, current]);
+      expect(await colors(".about__lead > span, .fluent .icon")).toEqual(Array(12).fill(current));
+    });
+  }
+
+  test("drawings and topic icons share the copper palette", async ({ page }) => {
+    for (const scheme of SCHEMES) {
+      await openPage(page, "/how-i-work/", scheme);
+      await expect(page.locator(".art--compass")).toBeVisible();
+      await expect(page.locator(".art--compass .art__key").first()).toHaveCSS("stroke", COPPER[scheme]);
+      const chips = await page.locator(".playbook__stage h2").evaluateAll((els) => els.map((el) => getComputedStyle(el, "::before").backgroundColor));
+      expect(chips).toEqual(Array(4).fill(COPPER[scheme]));
+      await openPage(page, "/notes/", scheme);
+      await expect(page.locator(".art--field-notes")).toBeVisible();
+      await expect(page.locator(".note-card .art__key").first()).toHaveCSS("stroke", COPPER[scheme]);
+      await expect(page.locator(".topic .icon")).toHaveCount(8);
+      await expect(page.locator(".tag .icon").first()).toHaveCSS("color", COPPER[scheme]);
+      const symbols = await page.locator(".topic[data-topic]:not([data-topic='']) svg").evaluateAll((els) => els.map((el) => el.innerHTML));
+      expect(new Set(symbols).size).toBe(7);
+    }
   });
 
   test("on the home page the header wears the dark tokens over the stage, and the page's own once it is past", async ({ page }, testInfo) => {

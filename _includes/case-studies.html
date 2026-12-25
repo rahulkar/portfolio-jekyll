@@ -52,13 +52,13 @@
             <h2 class="case-title" id="story-{{ study.id }}">{{ title }}</h2>
             {{ outcome }}
           </div>
-          <h3>The problem</h3>
+          <h3>{% include icon.html name="scan-search" class="icon--md" %}The problem</h3>
           <p>{{ study.problem | escape }}</p>
-          <h3>{{ study.decision | escape }}</h3>
+          <h3>{% include icon.html name="route" class="icon--md" %}{{ study.decision | escape }}</h3>
           <p>{{ study.approach | escape }}</p>
-          <h3>The trade-off</h3>
+          <h3>{% include icon.html name="scale" class="icon--md" %}The trade-off</h3>
           <p>{{ study.tradeoff | escape }}</p>
-          <h3>How the result was measured</h3>
+          <h3>{% include icon.html name="chart-no-axes-combined" class="icon--md" %}How the result was measured</h3>
           <p>{{ study.measurement | escape }}</p>
         </div>
       </details>

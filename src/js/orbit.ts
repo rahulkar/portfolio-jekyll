@@ -1,12 +1,8 @@
-import { mountOrbitalHero, SOLAR_SYSTEM, type OrbitalHero, type OrbitalHeroOptions } from "./orbital-hero";
-
-// The component draws Mars in red. On this site red only means "now", so Mars
-// is drawn in a pale tan here.
-const PLANETS = SOLAR_SYSTEM.map((p) => (p.name === "Mars" ? { ...p, color: "#e8b48c" } : p));
+import { mountOrbitalHero, type OrbitalHero, type OrbitalHeroOptions } from "./orbital-hero";
 
 const BASE: Partial<OrbitalHeroOptions> = {
-  background: "#101927",
-  planets: PLANETS,
+  background: "#1b1917",
+  sunColor: "#ffead7",
 };
 
 // Keep the Sun on the right, above the controls and the time converter.
