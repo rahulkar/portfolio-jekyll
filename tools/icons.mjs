@@ -61,6 +61,7 @@ const PACK = {
   // Topic filters and article tags
   monitor: "monitor",
   globe: "globe",
+  dna: "dna",
   // Notes (the `icon` in each note's front matter)
   microchip: "microchip",
   "code-xml": "code-xml",
