@@ -10,7 +10,7 @@
 
 .hero__title {
   @include label;
-  color: var(--copper);
+  color: var(--cobalt);
 
   @include narrow {
     font-size: 0.6875rem;
@@ -50,7 +50,7 @@
     height: 0.091em;
     margin-left: 0.06em;
     border-radius: 50%;
-    background: var(--copper);
+    background: var(--cobalt);
   }
 }
 
@@ -76,7 +76,8 @@
   margin-top: 2.125rem;
 
   .button {
-    background: var(--copper);
+    background: var(--cobalt);
+    color: var(--on-accent);
     .icon { transform: rotate(-45deg); }
     &:hover { background: var(--ink); }
   }
@@ -132,7 +133,7 @@
   font-size: var(--fs-small);
   color: var(--ink-2);
 
-  .icon { color: var(--copper); }
+  .icon { color: var(--cobalt); }
 }
 
 /* Home: background, a career scale --------------------------------------- */
@@ -191,7 +192,7 @@
     background: var(--bg);
   }
 
-  &.is-now { --stage-ink: var(--copper); }
+  &.is-now { --stage-ink: var(--cobalt); }
   &.is-now::after { background: var(--stage-ink); }
 
   &:last-child {
@@ -301,7 +302,7 @@
   letter-spacing: -0.01em;
   text-wrap: balance;
 
-  > span { color: var(--copper); }
+  > span { color: var(--cobalt); }
 }
 
 @include wide {
@@ -334,7 +335,7 @@
     color: var(--ink-2);
   }
 
-  .icon { color: var(--copper); }
+  .icon { color: var(--cobalt); }
 }
 
 .about .figure {
@@ -412,7 +413,7 @@
 }
 
 // The steps on one rail, like the career scale on the home page. Each step
-// opens with a copper chip carrying its number, and the diamond after Prototype
+// opens with a cobalt chip carrying its number, and the diamond after Prototype
 // is its go / no-go decision. Below 1280px the rail runs down the left edge and
 // each step is a row on the page grid: name, summary and drawing on the left
 // half, what it produces on the right. From 1280px the steps stand side by side
@@ -537,8 +538,8 @@ $chip-h: 1.375rem;
   left: 0;
   min-width: $chip;
   padding: 0 0.25rem;
-  background: var(--copper);
-  color: var(--on-ink);
+  background: var(--cobalt);
+  color: var(--on-accent);
   font-family: var(--mono);
   font-size: 0.75rem;
   font-weight: 400;
@@ -644,7 +645,7 @@ $chip-h: 1.375rem;
     position: absolute;
     top: calc(var(--out-pad) + (1.6em - 1.125rem) / 2);
     left: 0;
-    color: var(--copper);
+    color: var(--cobalt);
   }
 }
 
@@ -739,7 +740,7 @@ $chip-h: 1.375rem;
 
 .error__code {
   @include label;
-  color: var(--copper);
+  color: var(--cobalt);
 }
 
 .error__meta {

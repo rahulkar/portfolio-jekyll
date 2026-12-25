@@ -21,7 +21,7 @@
     if (t === "dark" || t === "light") {
       root.setAttribute("data-theme", t);
       var metas = document.querySelectorAll('meta[name="theme-color"]');
-      for (var i = 0; i < metas.length; i++) metas[i].setAttribute("content", t === "dark" ? "#121211" : "#F6F5F1");
+      for (var i = 0; i < metas.length; i++) metas[i].setAttribute("content", t === "dark" ? "#0B0F17" : "#F8F9FB");
     }
   } catch (e) {}
 

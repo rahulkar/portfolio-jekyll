@@ -65,7 +65,7 @@
   gap: var(--s-2);
   min-height: 44px;
 
-  .icon { color: var(--copper); }
+  .icon { color: var(--cobalt); }
 }
 
 // One scrollable line on narrow screens. Leave room for the focus outline
@@ -122,7 +122,7 @@
 }
 
 // Each topic keeps the same symbol in the filter, cards and articles.
-.topic .icon, .tag .icon { color: var(--copper); width: 1rem; height: 1rem; }
+.topic .icon, .tag .icon { color: var(--cobalt); width: 1rem; height: 1rem; }
 .topic[aria-current] .icon { color: inherit; }
 
 /* Index: the grid of cards ------------------------------------------------ */
@@ -208,7 +208,7 @@
 }
 
 .note-card__inner:hover {
-  .note-card__art { border-color: var(--copper); }
+  .note-card__art { border-color: var(--cobalt); }
   .note-card__link { @include draw-line-on; }
 }
 
@@ -272,7 +272,7 @@
   @media (pointer: coarse) { min-height: 44px; }
 
   &:hover {
-    border-color: var(--copper);
+    border-color: var(--cobalt);
     background: var(--bg-inset);
     color: var(--ink);
   }
@@ -432,7 +432,7 @@
     left: 0;
     z-index: 6;
     height: 2px;
-    background: var(--copper);
+    background: var(--cobalt);
     transform-origin: 0 50%;
     animation: note-progress linear both;
     animation-timeline: scroll(root block);
@@ -478,11 +478,11 @@
     }
 
     &[aria-current] {
-      border-left-color: var(--copper);
+      border-left-color: var(--cobalt);
       color: var(--ink);
       font-weight: 500;
 
-      .toc__n { color: var(--copper); }
+      .toc__n { color: var(--cobalt); }
     }
   }
 }
@@ -511,7 +511,7 @@
     font-style: italic;
     font-weight: 400;
     letter-spacing: 0;
-    color: var(--copper);
+    color: var(--cobalt);
   }
 }
 

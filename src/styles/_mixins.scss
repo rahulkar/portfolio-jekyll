@@ -44,37 +44,38 @@
 // carry none.
 $grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .55 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.11'/%3E%3C/svg%3E");
 
-// Contrast on --bg (light / dark): ink 16.6 / 15.6, ink-2 8.3 / 7.8,
-// ink-3 5.0 / 5.5.
-// Copper stays above 5:1 on both page surfaces in either theme.
-$copper-dark: #E8B48C;
+// Contrast on --bg (light / dark): ink 17.0 / 17.5, ink-2 9.8 / 9.8,
+// ink-3 6.3 / 6.0 (5.9 / 5.5 on --bg-inset), cobalt 6.4 / 7.5 (btn 6.7 / 7.5).
+$cobalt-dark: #60A5FA;
 
 @mixin light-tokens {
   color-scheme: light;
-  --bg: #F6F5F1;
-  --bg-inset: #ECEAE4;
-  --ink: #161615;
-  --ink-2: #4A4945;
-  --ink-3: #6A6964;
-  --rule: #D6D4CD;
-  --copper: #8A5532;
-  --accent: var(--copper);
-  --on-ink: #F6F5F1;
+  --bg: #F8F9FB;
+  --bg-inset: #EFF2F6;
+  --ink: #0F172A;
+  --ink-2: #334155;
+  --ink-3: #525E70;
+  --rule: #CBD5E1;
+  --cobalt: #1D4ED8;
+  --accent: var(--cobalt);
+  --on-ink: #F8F9FB;
+  --on-accent: #FFFFFF;
   --w-display: 600;
   --grain: none;
 }
 
 @mixin dark-tokens {
   color-scheme: dark;
-  --bg: #121211;
-  --bg-inset: #1C1C1A;
-  --ink: #ECEAE4;
-  --ink-2: #A9A79F;
-  --ink-3: #8D8B84;
-  --rule: #2E2D2A;
-  --copper: #{$copper-dark};
-  --accent: var(--copper);
-  --on-ink: #121211;
+  --bg: #0B0F17;
+  --bg-inset: #131A27;
+  --ink: #F1F5F9;
+  --ink-2: #B0BAC9;
+  --ink-3: #8492A6;
+  --rule: #243044;
+  --cobalt: #{$cobalt-dark};
+  --accent: var(--cobalt);
+  --on-ink: #0B0F17;
+  --on-accent: #0B0F17;
   --w-display: 560;
   --grain: #{$grain};
 }
@@ -82,11 +83,11 @@ $copper-dark: #E8B48C;
 // Keep the masthead legible against the orbit in either page theme.
 @mixin night-sky {
   @include dark-tokens;
-  --bg: #10100F;
-  --bg-inset: #242320;
-  --ink-2: #CAC6BD;
-  --ink-3: #ABA79F;
-  --rule: #383631;
+  --bg: #080C14;
+  --bg-inset: #131C2B;
+  --ink-2: #C0C8D6;
+  --ink-3: #94A0B5;
+  --rule: #28354D;
   --focus: var(--ink);
 
   @media (prefers-contrast: more) {
@@ -94,11 +95,12 @@ $copper-dark: #E8B48C;
   }
 }
 
-// Higher contrast: the faintest ink and the rules step up, and copper gives
+// Higher contrast: the faintest ink and the rules step up, and cobalt gives
 // way to ink. Included wherever a block sets the tokens again.
 @mixin more-contrast {
   --ink-3: var(--ink-2);
   --rule: var(--ink-3);
-  --copper: var(--ink);
+  --cobalt: var(--ink);
+  --on-accent: var(--on-ink);
   --grain: none;
 }

@@ -93,9 +93,9 @@ html.js:not(.is-past-stage) .has-stage .site-header {
   stroke-linecap: round;
 }
 
-.orbit-mini__planet--a { stroke: var(--copper); }
+.orbit-mini__planet--a { stroke: var(--cobalt); }
 .orbit-mini__planet--b { stroke: var(--ink-2); }
-.orbit-mini__planet--c { stroke: var(--copper); }
+.orbit-mini__planet--c { stroke: var(--cobalt); }
 
 .orbit-mini__turn {
   animation: orbit-mini-turn linear infinite paused;
@@ -222,20 +222,20 @@ html.js:not(.is-past-stage) .has-stage .site-header {
 
 /* The footer's readout ----------------------------------------------------- */
 
-// A character LCD like the one on the 6502 board: dark dots on a copper
-// backlight, in a black bezel, the same in both themes (lcd.js draws it and
+// A character LCD like the one on the 6502 board: dark dots on a yellow-green
+// backlight, in a dark bezel, the same in both themes (lcd.js draws it and
 // reads these three colours). The dots are sized in px, so the box is too.
 .lcd {
-  --lcd-bg: #{$copper-dark};
-  --lcd-on: #211C17;
-  --lcd-off: rgba(33, 28, 23, 0.1);
+  --lcd-bg: #9CBF2A;
+  --lcd-on: #1B2A0A;
+  --lcd-off: rgba(27, 42, 10, 0.1);
   box-sizing: content-box;
   flex: none;
   width: 287px;
   max-width: calc(100% - 8px);
   height: auto;
   aspect-ratio: 287 / 68;
-  border: 3px solid #1C1C1A;
+  border: 3px solid #131A27;
   outline: 1px solid var(--ink-3);
   background: var(--lcd-bg);
   cursor: pointer;
@@ -268,7 +268,7 @@ html.js:not(.is-past-stage) .has-stage .site-header {
 /* Modes ------------------------------------------------------------------- */
 
 // Higher contrast: the header is solid and the name rests at its usual
-// display weight. (Copper already gives way to ink through the
+// display weight. (Cobalt already gives way to ink through the
 // more-contrast tokens.)
 @media (prefers-contrast: more) {
   .site-header,

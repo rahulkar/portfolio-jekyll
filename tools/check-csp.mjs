@@ -91,7 +91,7 @@ if (existsSync("assets/css")) {
 }
 
 // The time tick and current page share the --accent alias. All other
-// highlights use --copper directly. Prevent the old red from returning.
+// highlights use --cobalt directly. Prevent the old red from returning.
 const mainCss = "assets/css/main.css";
 if (existsSync(mainCss)) {
   const css = readFileSync(mainCss, "utf8");

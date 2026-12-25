@@ -6,8 +6,8 @@ const IGNORED = [/kaspersky/i];
 
 const PAGES = ["/", "/how-i-work/", "/notes/", "/notes/designing-reliable-ai-agent-loops/", "/notes/risk-first-solution-architecture/", "/notes/vintage-silicon/", "/notes/6502-on-two-breadboards/", "/notes/how-this-site-is-built/", "/404.html"];
 const SCHEMES = ["light", "dark"];
-const INK = { light: "rgb(22, 22, 21)", dark: "rgb(236, 234, 228)" };
-const COPPER = { light: "rgb(138, 85, 50)", dark: "rgb(232, 180, 140)" };
+const INK = { light: "rgb(15, 23, 42)", dark: "rgb(241, 245, 249)" };
+const COBALT = { light: "rgb(29, 78, 216)", dark: "rgb(96, 165, 250)" };
 const LEGACY_RED = { light: "rgb(196, 43, 28)", dark: "rgb(238, 90, 63)" };
 const REDIRECTS = [
   ["/scribbles/", "/notes/"],
@@ -144,7 +144,7 @@ test.describe("datum for a visitor in London", () => {
     await expect(slider).toHaveAttribute("aria-valuenow", "75");
     await page.keyboard.press("End");
     await expect(slider).toHaveAttribute("aria-valuenow", "1435");
-    // The copper tick stays put while the ink probe moves. The scale sits on the
+    // The cobalt tick stays put while the ink probe moves. The scale sits on the
     // dark orbit stage, so its ink is the dark theme's in both page themes.
     await expect(page.locator(".datum__tick")).toBeVisible();
     expect(await page.locator(".datum__probe").evaluate((el) => getComputedStyle(el).borderLeftColor)).toBe(INK.dark);
@@ -410,7 +410,7 @@ test.describe("theme, focus and skip link", () => {
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
     await expect(page.locator("#theme-btn")).toHaveAttribute("aria-pressed", "true");
     await expect(page.locator("html")).not.toHaveClass(/theme-switching/);
-    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(18, 18, 17)");
+    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(11, 15, 23)");
     await page.reload();
     await page.waitForSelector("html.is-ready");
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
@@ -450,19 +450,19 @@ test.describe("theme, focus and skip link", () => {
     await page.emulateMedia({ colorScheme: "dark", contrast: "more" });
     await page.goto("/");
     const ink3 = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--ink-3").trim().toUpperCase());
-    expect(await ink3()).toBe("#A9A79F");
+    expect(await ink3()).toBe("#B0BAC9");
     await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
-    expect(await ink3()).toBe("#A9A79F");
+    expect(await ink3()).toBe("#B0BAC9");
   });
 
   for (const [path, scheme] of [["/", "light"], ["/how-i-work/", "light"], ["/", "dark"], ["/notes/how-this-site-is-built/", "dark"]]) {
-    test(`the current marker is copper and the old red is gone (${path}, ${scheme})`, async ({ page }, testInfo) => {
+    test(`the current marker is cobalt and the old red is gone (${path}, ${scheme})`, async ({ page }, testInfo) => {
       onlyDesktop(testInfo);
       await openPage(page, path, scheme);
       if (path === "/") {
-        await expect(page.locator(".datum__tick")).toHaveCSS("border-left-color", COPPER.dark);
+        await expect(page.locator(".datum__tick")).toHaveCSS("border-left-color", COBALT.dark);
       } else {
-        expect(await page.locator(".site-nav a[aria-current]").evaluate((el) => getComputedStyle(el, "::after").backgroundColor)).toBe(COPPER[scheme]);
+        expect(await page.locator(".site-nav a[aria-current]").evaluate((el) => getComputedStyle(el, "::after").backgroundColor)).toBe(COBALT[scheme]);
       }
       const hits = await page.evaluate((accent) => {
         const out = [];
@@ -1235,24 +1235,24 @@ test.describe("colour, type and light", () => {
       const [first, second, third, current] = await colors(".career__index");
       expect([second, third]).toEqual([first, first]);
       expect(current).not.toBe(first);
-      expect(current).toBe(COPPER[scheme]);
+      expect(current).toBe(COBALT[scheme]);
       expect(await colors(".career__stage .icon")).toEqual([first, first, first, current]);
       expect(await colors(".about__lead > span, .fluent .icon")).toEqual(Array(12).fill(current));
     });
   }
 
-  test("drawings and topic icons share the copper palette", async ({ page }) => {
+  test("drawings and topic icons share the cobalt palette", async ({ page }) => {
     for (const scheme of SCHEMES) {
       await openPage(page, "/how-i-work/", scheme);
       await expect(page.locator(".art--compass")).toBeVisible();
-      await expect(page.locator(".art--compass .art__key").first()).toHaveCSS("stroke", COPPER[scheme]);
+      await expect(page.locator(".art--compass .art__key").first()).toHaveCSS("stroke", COBALT[scheme]);
       const chips = await page.locator(".playbook__stage h2").evaluateAll((els) => els.map((el) => getComputedStyle(el, "::before").backgroundColor));
-      expect(chips).toEqual(Array(4).fill(COPPER[scheme]));
+      expect(chips).toEqual(Array(4).fill(COBALT[scheme]));
       await openPage(page, "/notes/", scheme);
       await expect(page.locator(".art--field-notes")).toBeVisible();
-      await expect(page.locator(".note-card .art__key").first()).toHaveCSS("stroke", COPPER[scheme]);
+      await expect(page.locator(".note-card .art__key").first()).toHaveCSS("stroke", COBALT[scheme]);
       await expect(page.locator(".topic .icon")).toHaveCount(8);
-      await expect(page.locator(".tag .icon").first()).toHaveCSS("color", COPPER[scheme]);
+      await expect(page.locator(".tag .icon").first()).toHaveCSS("color", COBALT[scheme]);
       const symbols = await page.locator(".topic[data-topic]:not([data-topic='']) svg").evaluateAll((els) => els.map((el) => el.innerHTML));
       expect(new Set(symbols).size).toBe(7);
     }

@@ -4,11 +4,11 @@
 // layout it sits underneath the selected story, on smaller screens above it.
 .cases {
   // The diagrams use the same dark surface in both themes, including shared SVG definitions.
-  --case-bg: #111110;
-  --case-plate: #24221f;
-  --case-source: #c9c5bc;
-  --case-destination: #{$copper-dark};
-  --case-light: #f6f1e8;
+  --case-bg: #080C14;
+  --case-plate: #131C2B;
+  --case-source: #B6C2D4;
+  --case-destination: #{$cobalt-dark};
+  --case-light: #F1F5F9;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   padding-top: var(--section-space);
@@ -65,7 +65,7 @@
         position: absolute;
         inset: -1px 0 auto;
         height: 2px;
-        background: var(--copper);
+        background: var(--cobalt);
         transform-origin: left;
         transform: scaleX(0);
         transition: transform var(--dur-2) var(--ease);
@@ -73,9 +73,9 @@
 
       &:hover, &[aria-selected="true"] { color: var(--ink); }
       &[aria-selected="true"]::before { transform: scaleX(1); }
-      &[aria-selected="true"] .cases__number { color: var(--copper); }
-      &[aria-selected="true"] svg { transform: rotate(-90deg); color: var(--copper); }
-      &[aria-selected="false"]:hover svg { transform: translateX(3px); color: var(--copper); }
+      &[aria-selected="true"] .cases__number { color: var(--cobalt); }
+      &[aria-selected="true"] svg { transform: rotate(-90deg); color: var(--cobalt); }
+      &[aria-selected="false"]:hover svg { transform: translateX(3px); color: var(--cobalt); }
     }
 
     svg {
@@ -165,14 +165,14 @@
   color: var(--ink-2);
 
   span { color: var(--ink-3); }
-  &::before { content: ""; height: 2px; width: 28px; background: var(--copper); }
+  &::before { content: ""; height: 2px; width: 28px; background: var(--cobalt); }
 }
 
 .case-title {
   font: 400 clamp(2.875rem, 4.7vw, 5rem)/0.99 var(--serif);
   letter-spacing: -0.023em;
   margin: 18px 0 20px;
-  i { font-weight: 400; font-style: italic; color: var(--copper); }
+  i { font-weight: 400; font-style: italic; color: var(--ink); }
   &--long { font-size: clamp(2.5625rem, 4.2vw, 4.5rem); }
 }
 
@@ -191,7 +191,7 @@
     white-space: nowrap;
 
     span { color: var(--ink-3); }
-    svg { color: var(--copper); width: 1.02em; }
+    svg { color: var(--cobalt); width: 1.02em; }
   }
 
   &__metric {
@@ -275,7 +275,7 @@ html:has(.case-dialog[open]) { overflow: hidden; }
     font-size: 1.25rem;
     margin: 22px 0 5px;
 
-    .icon { align-self: flex-start; margin-top: 0.2em; color: var(--copper); }
+    .icon { align-self: flex-start; margin-top: 0.2em; color: var(--cobalt); }
   }
   details &__intro { display: none; }
 }

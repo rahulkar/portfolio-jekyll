@@ -27,7 +27,7 @@ export function initThemeToggle(btn) {
     freeze();
     root.setAttribute("data-theme", next);
     try { localStorage.setItem("theme", next); } catch (e) {}
-    metas.forEach(function (m) { m.setAttribute("content", next === "dark" ? "#121211" : "#F6F5F1"); });
+    metas.forEach(function (m) { m.setAttribute("content", next === "dark" ? "#0B0F17" : "#F8F9FB"); });
     reflect();
   });
   if (dark.addEventListener) dark.addEventListener("change", function () { freeze(); reflect(); });

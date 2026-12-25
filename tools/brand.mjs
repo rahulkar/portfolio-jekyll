@@ -92,7 +92,7 @@ export function text(font, str, x, y, size, fill, { tracking = 0, anchor = "star
   return `<path${cls ? ` class="${cls}"` : ""} d="${d}" fill="${fill}"/>`;
 }
 
-// The datum without its copper tick: a still image cannot know the time.
+// The datum without its cobalt tick: a still image cannot know the time.
 function datum(f, { x, w, labelY, lineY, marksY, labelSize = 15, markSize = 16, stroke = 1.5 }) {
   let out = text(f.mono, "KOLKATA · IST · UTC+05:30", x, labelY, labelSize, INK2, { tracking: 0.06 });
   out += `<rect x="${x}" y="${lineY}" width="${w}" height="${stroke}" fill="${INK3}"/>`;

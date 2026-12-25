@@ -1,4 +1,4 @@
-// Technical drawings use copper for emphasis and warm greys for guides.
+// Technical drawings use cobalt for emphasis and cool slates for guides.
 // Strokes keep their weight at any size, except the dashed rows of holes, pins and cells, which are
 // measured in the drawing's own units so they scale with it.
 
@@ -8,9 +8,9 @@
 .note__art,
 .playbook__art {
   background:
-    radial-gradient(color-mix(in srgb, var(--copper) 17%, transparent) 0.7px, transparent 0.9px) 0 0 / 14px 14px,
-    color-mix(in srgb, var(--copper) 6%, var(--bg));
-  border: 1px solid color-mix(in srgb, var(--copper) 17%, var(--bg));
+    radial-gradient(color-mix(in srgb, var(--ink-3) 26%, transparent) 0.7px, transparent 0.9px) 0 0 / 14px 14px,
+    var(--bg);
+  border: 1px solid var(--rule);
   border-radius: 10px;
 }
 
@@ -29,7 +29,7 @@
 }
 
 .art__key,
-.art__wire { stroke: var(--copper); }
+.art__wire { stroke: var(--cobalt); }
 
 .art__guide {
   stroke: var(--ink-3);

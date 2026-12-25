@@ -1,8 +1,8 @@
 import { mountOrbitalHero, type OrbitalHero, type OrbitalHeroOptions } from "./orbital-hero";
 
 const BASE: Partial<OrbitalHeroOptions> = {
-  background: "#1b1917",
-  sunColor: "#ffead7",
+  background: "#080C14",
+  sunColor: "#FFF2CC",
 };
 
 // Keep the Sun on the right, above the controls and the time converter.
